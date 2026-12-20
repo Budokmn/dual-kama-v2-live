@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "latest_observed_at_utc": "2026-12-20T12:12:16Z",
+  "record_count": 7,
+  "observation_count": 329,
+  "same_source_bar_change_count": 0,
+  "latest_record_hash": "8b1f17ba9d3e0d119801e675b38426ec581bde8afb54c3485b15ebfb3f0457af",
+  "chain_status": "VALID",
+  "interpretation": "Evidence log only. A same-source-bar change requires review and is not by itself proof of repaint. No automated claim of zero repaint."
+}
