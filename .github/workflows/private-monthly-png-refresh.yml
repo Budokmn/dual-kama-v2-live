@@ -30,6 +30,7 @@ jobs:
         with:
           repository: Budokmn/dual-kama-v2
           ref: main
+          token: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
           path: source
           fetch-depth: 1
 
