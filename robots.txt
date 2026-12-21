@@ -1,0 +1,2 @@
+User-agent: *
+Disallow: /private-budo-8394-k7m2/

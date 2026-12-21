@@ -1,0 +1,10 @@
+{
+  "schema_version": 2,
+  "latest_observed_at_utc": "2026-12-21T21:52:09Z",
+  "record_count": 21,
+  "observation_count": 329,
+  "same_source_bar_change_count": 0,
+  "latest_record_hash": "6aa7e4631a55b358034afad83ed1a9313fe2970eee1ed2361a9c62aadfd20ac9",
+  "chain_status": "VALID",
+  "interpretation": "Schema v2 compares confirmed signal fields only. Dynamic zone/status and FLAT reference ladders are excluded. Same-source-bar changes require review and are not by themselves proof of repaint; no automated claim of zero repaint."
+}

@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="refresh" content="300" />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>@BudoBudoquant · Live Automated Systems · Dual KAMA v2 &amp; KAMA Cycle v2</title>
+<style>
+  :root {
+    --bg: #07090d;
+    --surface: #0e1219;
+    --surface-2: #141923;
+    --border: #1e2533;
+    --text: #eef1f6;
+    --muted: #8b95a7;
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --red: #f43f5e;
+    --red-bg: rgba(244, 63, 94, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --accent: #38bdf8;
+    --accent-bg: rgba(56, 189, 248, 0.14);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 24px 16px 56px; }
+  header { margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+  h1 { margin: 0 0 8px; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    font-family: var(--mono);
+  }
+  .pill strong { color: var(--text); font-weight: 600; }
+  .sys-nav {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    margin-bottom: 18px;
+  }
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  @media (max-width: 640px) {
+    .sys-nav { grid-template-columns: 1fr; }
+    th, td { padding: 7px 8px; font-size: 0.78rem; }
+    .card-val { font-size: 1.15rem; }
+  }
+  .sys-tab {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+    width: 100%; text-align: left; cursor: pointer;
+    padding: 12px 15px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .sys-tab:hover { border-color: #2f3b52; color: var(--text); }
+  .sys-tab.active {
+    background: var(--surface-2);
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+  }
+  .sys-tab-title { font-size: 0.95rem; font-weight: 700; color: inherit; }
+  .sys-tab-sub { font-size: 0.78rem; color: var(--muted); font-family: var(--mono); }
+  .sys-tab.active .sys-tab-sub { color: var(--accent); }
+  .sys-panel { display: none; }
+  .sys-panel.active { display: block; }
+  section {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; margin-bottom: 18px;
+  }
+  h2 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; }
+  .caption { margin: 0 0 14px; color: var(--muted); font-size: 0.84rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  .card-title { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .card-val { font-size: 1.3rem; font-weight: 700; font-family: var(--mono); margin: 4px 0; }
+  .card-detail { font-size: 0.78rem; color: var(--muted); word-break: break-word; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .seg { display: inline-flex; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted); padding: 6px 11px;
+    border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 500;
+  }
+  .seg button.active { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+  .search {
+    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 12px; border-radius: 8px; font-size: 0.86rem; min-width: 210px;
+  }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; background: var(--surface-2); }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  tr:last-child td { border-bottom: 0; }
+  tr:hover td { background: rgba(255, 255, 255, 0.02); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; font-family: var(--mono); }
+  .tag-bull { background: var(--green-bg); color: var(--green); }
+  .tag-bear { background: var(--amber-bg); color: var(--amber); }
+  .tag-zone { background: var(--accent-bg); color: var(--accent); }
+  .tag-flat { background: rgba(139, 149, 167, 0.14); color: var(--muted); }
+  .pos { color: var(--green); }
+  .acc { color: var(--accent); }
+  .neg { color: var(--red); }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>@BudoBudoquant · Live Automated Systems</h1>
+    <p class="subtitle" id="summary-line"></p>
+    <div class="badge-row" id="meta-pills"></div>
+  </header>
+
+  <nav class="sys-nav" aria-label="System selector">
+    <button type="button" class="sys-tab active" id="nav-dual">
+      <span class="sys-tab-title">Dual KAMA v2 · Intra-Week + Shadow Tracker</span>
+      <span class="sys-tab-sub" id="nav-dual-sub">Live Execution Board · 1.0x vs 0.50x / 0.25x</span>
+    </button>
+    <button type="button" class="sys-tab" id="nav-cycle">
+      <span class="sys-tab-title">KAMA Cycle v2 · 76-Asset Macro Cycle</span>
+      <span class="sys-tab-sub" id="nav-cycle-sub">TradFi Weekly + Crypto Monthly Regime Compass</span>
+    </button>
+  </nav>
+
+  <!-- PANEL 1: DUAL KAMA v2 + SHADOW TRACKER -->
+  <div id="panel-dual" class="sys-panel active">
+    <section>
+      <h2>Dual KAMA v2 · Overview</h2>
+      <div class="cards" id="overview-cards"></div>
+      <p class="caption" style="margin-bottom:0">
+        Long levels are active only in a bull trend and short levels only in a bear trend. When an asset is not trending it stays flat: its levels are shown for reference only. Distance is how far the live price sits from the first entry level of the side shown.
+      </p>
+    </section>
+
+    <section>
+      <h2 id="board-heading">Execution Levels</h2>
+      <div class="controls">
+        <div class="seg" id="tab-seg"></div>
+        <div class="seg" id="tf-seg"></div>
+      </div>
+      <p class="caption" id="tf-summary"></p>
+      <div class="controls">
+        <input id="search-input" class="search" type="search" placeholder="Search asset (e.g. BTC, AAPL, GLD)" />
+        <div class="seg" id="cls-seg"></div>
+        <div class="seg" id="filt-seg"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th><th>Class</th><th>Regime</th>
+              <th class="num">Live Price</th><th class="num">Level 1</th><th class="num">Level 2</th><th class="num">Level 3</th>
+              <th class="num">Stop</th><th class="num">Dist to Level 1</th><th>Week Status</th>
+            </tr>
+          </thead>
+          <tbody id="board-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="dual-live-positions-section">
+      <h2>Dual KAMA v2 · Combined Open Positions (LONG + SHORT/Shadow)</h2>
+      <p class="caption" id="dual-pos-caption"></p>
+      <div class="cards" id="dual-pos-kpis"></div>
+      <div id="dual-equity-curve" class="table-wrap" style="margin:14px 0;padding:14px">
+        <strong>Combined Equity Curve · Dual KAMA v2 (LONG + SHORT/Shadow)</strong>
+        <p class="caption" id="dual-equity-curve-caption">Combined LONG + SHORT/Shadow portfolio · cumulative R across both books.</p>
+        <svg id="dual-equity-curve-svg" viewBox="0 0 720 220" role="img" aria-label="Dual KAMA live portfolio equity curve in R" style="width:100%;height:auto;display:block"></svg>
+      </div>
+      <div class="table-wrap" style="margin-bottom:14px">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Class</th>
+              <th>TF</th>
+              <th>Side</th>
+              <th>Entry Date</th>
+              <th class="num">Entry Price</th>
+              <th class="num">Live Price</th>
+              <th class="num">Open PnL (%)</th>
+              <th class="num">Open PnL (R)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="dual-open-pos-body"></tbody>
+        </table>
+      </div>
+      <h2 style="font-size:0.95rem;margin-top:6px">Closed Positions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Class</th>
+              <th>TF</th>
+              <th>Side</th>
+              <th>Entry Date</th>
+              <th>Close Date</th>
+              <th class="num">Entry Price</th>
+              <th class="num">Exit Price</th>
+              <th class="num">Realized PnL (%)</th>
+              <th class="num">Realized (R)</th>
+            </tr>
+          </thead>
+          <tbody id="dual-closed-pos-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="shadow-section">
+      <h2>Short Shadow Tracker</h2>
+      <p class="caption" id="shadow-caption"></p>
+      <div class="table-wrap" style="margin-bottom:14px">
+        <table>
+          <thead>
+            <tr>
+              <th>Track</th><th class="num">Total Equity</th><th class="num">Realized</th><th class="num">Unrealized</th><th class="num">Max DD</th><th class="num">Open Short</th><th class="num">Closed</th>
+            </tr>
+          </thead>
+          <tbody id="shadow-tracks"></tbody>
+        </table>
+      </div>
+   </section>
+  </div>
+
+  <!-- PANEL 2: KAMA CYCLE v2 -->
+  <div id="panel-cycle" class="sys-panel">
+    <section id="cycle-live-positions-section">
+      <h2>KAMA Cycle v2 · Live Execution Positions</h2>
+      <p class="caption" id="cycle-pos-caption"></p>
+      <div class="cards" id="cycle-pos-kpis"></div>\n      <div id="cycle-equity-curve" class="table-wrap" style="margin:14px 0;padding:14px">
+        <strong>Equity Curve · KAMA Cycle v2</strong>
+        <p class="caption" id="cycle-equity-curve-caption">Portfolio equity snapshots, unleveraged and weighted by portfolio slots.</p>
+        <svg id="cycle-equity-curve-svg" viewBox="0 0 720 220" role="img" aria-label="Portfolio equity curve in percent" style="width:100%;height:auto;display:block"></svg>
+      </div>
+      <div class="table-wrap" style="margin-bottom:14px">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Class</th>
+              <th>Timeframe</th>
+              <th>Side</th>
+              <th>Entry Date</th>
+              <th class="num">Entry Price</th>
+              <th class="num">Live Price</th>
+              <th class="num">Open PnL (%)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cycle-open-pos-body"></tbody>
+        </table>
+      </div>
+      <h2 style="font-size:0.95rem;margin-top:6px">Closed Positions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Class</th>
+              <th>Timeframe</th>
+              <th>Side</th>
+              <th>Entry Date</th>
+              <th>Close Date</th>
+              <th class="num">Entry Price</th>
+              <th class="num">Exit Price</th>
+              <th class="num">Realized PnL (%)</th>
+            </tr>
+          </thead>
+          <tbody id="cycle-closed-pos-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2>KAMA Cycle v2 · Macro Regime Overview</h2>
+      <p class="caption" id="cycle-summary-line"></p>
+      <div class="cards" id="cycle-overview-cards"></div>
+    </section>
+
+    <section>
+      <h2 id="cycle-board-heading">KAMA Cycle v2 · Live Universe</h2>
+      <p class="caption">Higher-timeframe macro cycle compass across TradFi (Weekly) and Crypto (Monthly), evaluated strictly on confirmed closed cycle bars. Assets in a confirmed Bull Cycle wait for pullbacks into their accumulation zone; Flat / Bear Cycle assets remain inactive.</p>
+      <div class="controls">
+        <div class="seg" id="cycle-cls-seg"></div>
+        <div class="seg" id="cycle-filt-seg"></div>
+        <input class="search" id="cycle-search-input" type="search" placeholder="Search symbol (e.g. BTC, AAPL, GLD)..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Class</th>
+              <th>Cycle TF</th>
+              <th>Cycle Regime</th>
+              <th class="num">Last Price</th>
+              <th class="num">Dist to Zone</th>
+              <th>Phase Status</th>
+              <th>Last Closed Bar</th>
+            </tr>
+          </thead>
+          <tbody id="cycle-board-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="cycle-events-section">
+      <h2>Recent Cycle Regime Transitions</h2>
+      <p class="caption">Latest confirmed higher-timeframe regime changes recorded by the live scanner.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time (CET)</th>
+              <th>Asset</th>
+              <th>Previous Regime</th>
+              <th>New Regime</th>
+            </tr>
+          </thead>
+          <tbody id="cycle-events-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    @BudoBudoquant · LIVE AUTOMATED SYSTEMS · Strictly in % and R · Informational only, NFA.
+  </footer>
+</div>
+
+<script>
+const PUBLIC_IW = {"updated":"2026-12-21 23:35 CET","core":[{"a":"DBA","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":25.78,"fk":26.16,"sk":26.76,"fk1d":26.16,"sk1d":26.76,"l1":26.09,"l2":26.36,"l3":26.76,"sl":27.86,"d":1.21,"t":null},{"a":"GLD","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":331.29,"fk":348.4,"sk":384.64,"fk1d":348.4,"sk1d":384.64,"l1":344.16,"l2":352.5,"l3":365.37,"sl":402.06,"d":3.89,"t":null},{"a":"HYG","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":76.16,"fk":76.78,"sk":77.78,"fk1d":76.78,"sk1d":77.78,"l1":76.36,"l2":76.58,"l3":76.92,"sl":77.83,"d":0.26,"t":null},{"a":"IEF","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":90.72,"fk":91.24,"sk":91.96,"fk1d":91.24,"sk1d":91.96,"l1":91.42,"l2":91.94,"l3":92.71,"sl":94.79,"d":0.78,"t":null},{"a":"SLV","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":37.9,"fk":42.18,"sk":50.96,"fk1d":42.18,"sk1d":50.96,"l1":40.93,"l2":42.88,"l3":45.99,"sl":55.42,"d":7.98,"t":null},{"a":"TLT","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":79.98,"fk":80.83,"sk":82.32,"fk1d":80.83,"sk1d":82.32,"l1":81.08,"l2":81.92,"l3":83.19,"sl":86.69,"d":1.37,"t":null},{"a":"UNG","cls":"tradfi","reg":"FLAT","px":10.17,"fk":10.1,"sk":11.1,"fk1d":10.1,"sk1d":11.1,"l1":10.96,"l2":11.53,"l3":12.45,"sl":15.27,"d":7.75,"t":null},{"a":"USO","cls":"tradfi","reg":"FLAT","px":137.94,"fk":143.04,"sk":134.86,"fk1d":143.04,"sk1d":134.86,"l1":130.81,"l2":126.25,"l3":119.7,"sl":103.85,"d":5.45,"t":null},{"a":"AAPL","cls":"tradfi","reg":"BULL · LONG ARMED","px":342.01,"fk":335.91,"sk":316.28,"fk1d":335.91,"sk1d":316.28,"l1":326.84,"l2":320.74,"l3":311.8,"sl":289.17,"d":4.64,"t":null},{"a":"AMZN","cls":"tradfi","reg":"BULL · LONG ARMED","px":269.62,"fk":256.84,"sk":251.82,"fk1d":256.84,"sk1d":251.82,"l1":257.42,"l2":250.56,"l3":240.62,"sl":215.98,"d":4.74,"t":null},{"a":"ASML","cls":"tradfi","reg":"FLAT","px":1408.56,"fk":1502.68,"sk":1448.68,"fk1d":1502.68,"sk1d":1448.68,"l1":1318.17,"l2":1256.86,"l3":1170.2,"sl":967.21,"d":6.86,"t":null},{"a":"AVGO","cls":"tradfi","reg":"FLAT","px":399.79,"fk":362.19,"sk":362.47,"fk1d":362.19,"sk1d":362.47,"l1":424.1,"l2":445.59,"l3":479.87,"sl":584.74,"d":6.08,"t":null},{"a":"CAT","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":581.44,"fk":603.1,"sk":672.62,"fk1d":603.1,"sk1d":672.62,"l1":612.12,"l2":638.18,"l3":679.38,"sl":802.7,"d":5.28,"t":null},{"a":"COST","cls":"tradfi","reg":"FLAT","px":1030.56,"fk":1044.11,"sk":1016.49,"fk1d":1044.11,"sk1d":1016.49,"l1":1011.6,"l2":996.65,"l3":974.64,"sl":918.29,"d":1.87,"t":null},{"a":"ISRG","cls":"tradfi","reg":"FLAT","px":429.9,"fk":416.83,"sk":433.03,"fk1d":416.83,"sk1d":433.03,"l1":437.17,"l2":450.44,"l3":471.1,"sl":530.95,"d":1.69,"t":null},{"a":"JPM","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":305.93,"fk":309.02,"sk":320.53,"fk1d":309.02,"sk1d":320.53,"l1":314.28,"l2":320.63,"l3":330.39,"sl":357.89,"d":2.73,"t":null},{"a":"LLY","cls":"tradfi","reg":"FLAT","px":1314.47,"fk":1334.86,"sk":1221.2,"fk1d":1334.86,"sk1d":1221.2,"l1":1279.39,"l2":1254.92,"l3":1219.09,"sl":1128.46,"d":2.74,"t":null},{"a":"MSFT","cls":"tradfi","reg":"FLAT","px":458.76,"fk":470.98,"sk":467.55,"fk1d":470.98,"sk1d":467.55,"l1":438.71,"l2":424.8,"l3":404.75,"sl":355.8,"d":4.57,"t":null},{"a":"NFLX","cls":"tradfi","reg":"FLAT","px":63.07,"fk":62.72,"sk":72.93,"fk1d":62.72,"sk1d":72.93,"l1":64.28,"l2":65.92,"l3":68.48,"sl":75.78,"d":1.91,"t":null},{"a":"NVDA","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":141.44,"fk":143.14,"sk":176.03,"fk1d":143.14,"sk1d":176.03,"l1":168.86,"l2":186.91,"l3":217.65,"sl":326.67,"d":19.39,"t":null},{"a":"V","cls":"tradfi","reg":"BULL · LONG ARMED","px":432.7,"fk":419.18,"sk":383.62,"fk1d":419.18,"sk1d":383.62,"l1":417.74,"l2":410.77,"l3":400.53,"sl":374.45,"d":3.58,"t":null},{"a":"XOM","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":155.9,"fk":158.92,"sk":160.69,"fk1d":158.92,"sk1d":160.69,"l1":160.71,"l2":164.65,"l3":170.74,"sl":188.1,"d":3.09,"t":null},{"a":"DIA","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":497.38,"fk":499.29,"sk":500.2,"fk1d":499.29,"sk1d":500.2,"l1":509.81,"l2":518.8,"l3":532.59,"sl":571.16,"d":2.5,"t":null},{"a":"EEM","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":57.54,"fk":60.08,"sk":61.37,"fk1d":60.08,"sk1d":61.37,"l1":60.4,"l2":62.45,"l3":65.65,"sl":75.01,"d":4.98,"t":null},{"a":"EFA","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":98.63,"fk":99.71,"sk":100.73,"fk1d":99.71,"sk1d":100.73,"l1":100.87,"l2":102.53,"l3":105.08,"sl":112.19,"d":2.27,"t":null},{"a":"EWG","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":39.96,"fk":40.41,"sk":41.62,"fk1d":40.41,"sk1d":41.62,"l1":40.79,"l2":41.43,"l3":42.41,"sl":45.16,"d":2.07,"t":null},{"a":"EWJ","cls":"tradfi","reg":"FLAT","px":89.44,"fk":90.06,"sk":88.95,"fk1d":90.06,"sk1d":88.95,"l1":92.42,"l2":94.49,"l3":97.68,"sl":106.72,"d":3.33,"t":null},{"a":"EWT","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":79.14,"fk":91.48,"sk":95.11,"fk1d":91.48,"sk1d":95.11,"l1":88.79,"l2":96.19,"l3":108.45,"sl":149.35,"d":12.19,"t":null},{"a":"EWU","cls":"tradfi","reg":"FLAT","px":45.32,"fk":46.37,"sk":46.01,"fk1d":46.37,"sk1d":46.01,"l1":46.16,"l2":46.93,"l3":48.12,"sl":51.41,"d":1.86,"t":null},{"a":"EWY","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":127.41,"fk":145.06,"sk":154.06,"fk1d":145.06,"sk1d":154.06,"l1":141.79,"l2":152.34,"l3":169.66,"sl":226.07,"d":11.29,"t":null},{"a":"EWZ","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":30.13,"fk":30.76,"sk":33.9,"fk1d":30.76,"sk1d":33.9,"l1":31.49,"l2":32.7,"l3":34.62,"sl":40.28,"d":4.51,"t":null},{"a":"FXI","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":30.89,"fk":31.78,"sk":33.79,"fk1d":31.78,"sk1d":33.79,"l1":31.66,"l2":32.15,"l3":32.91,"sl":35.02,"d":2.49,"t":null},{"a":"INDA","cls":"tradfi","reg":"BULL · LONG ARMED","px":52.64,"fk":51.82,"sk":50.87,"fk1d":51.82,"sk1d":50.87,"l1":51.61,"l2":51.03,"l3":50.18,"sl":47.99,"d":2.0,"t":null},{"a":"IWM","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":267.59,"fk":270.11,"sk":273.72,"fk1d":270.11,"sk1d":273.72,"l1":275.26,"l2":280.58,"l3":288.76,"sl":311.76,"d":2.87,"t":null},{"a":"QQQ","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":677.99,"fk":683.94,"sk":688.65,"fk1d":683.94,"sk1d":688.65,"l1":712.88,"l2":735.71,"l3":771.32,"sl":874.95,"d":5.15,"t":null},{"a":"SPY","cls":"tradfi","reg":"FLAT","px":731.48,"fk":727.8,"sk":728.04,"fk1d":727.8,"sk1d":728.04,"l1":755.76,"l2":772.48,"l3":798.27,"sl":871.33,"d":3.32,"t":null},{"a":"COPX","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":60.88,"fk":65.28,"sk":74.69,"fk1d":65.28,"sk1d":74.69,"l1":64.22,"l2":66.78,"l3":70.81,"sl":82.77,"d":5.49,"t":null},{"a":"GDX","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":76.47,"fk":80.82,"sk":87.9,"fk1d":80.82,"sk1d":87.9,"l1":80.62,"l2":84.1,"l3":89.61,"sl":106.12,"d":5.43,"t":null},{"a":"IBB","cls":"tradfi","reg":"BULL · LONG ARMED","px":220.98,"fk":217.22,"sk":193.52,"fk1d":217.22,"sk1d":193.52,"l1":212.86,"l2":207.61,"l3":199.98,"sl":180.99,"d":3.82,"t":null},{"a":"IGV","cls":"tradfi","reg":"BULL · LONG ARMED","px":104.61,"fk":101.14,"sk":98.18,"fk1d":101.14,"sk1d":98.18,"l1":101.44,"l2":98.73,"l3":94.79,"sl":85.05,"d":3.13,"t":null},{"a":"ITA","cls":"tradfi","reg":"FLAT","px":74.67,"fk":71.45,"sk":72.01,"fk1d":71.45,"sk1d":72.01,"l1":75.88,"l2":77.56,"l3":80.15,"sl":87.49,"d":1.62,"t":null},{"a":"ITB","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":83.29,"fk":89.2,"sk":93.58,"fk1d":89.2,"sk1d":93.58,"l1":87.66,"l2":90.03,"l3":93.69,"sl":104.22,"d":5.25,"t":null},{"a":"JETS","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":28.0,"fk":28.03,"sk":28.2,"fk1d":28.03,"sk1d":28.2,"l1":29.64,"l2":30.68,"l3":32.3,"sl":37.06,"d":5.85,"t":null},{"a":"KRE","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":60.7,"fk":62.48,"sk":66.83,"fk1d":62.48,"sk1d":66.83,"l1":62.21,"l2":63.17,"l3":64.64,"sl":68.72,"d":2.49,"t":null},{"a":"SMH","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":465.93,"fk":499.42,"sk":515.36,"fk1d":499.42,"sk1d":515.36,"l1":519.4,"l2":555.88,"l3":615.46,"sl":807.45,"d":11.48,"t":null},{"a":"TAN","cls":"tradfi","reg":"FLAT","px":38.69,"fk":38.66,"sk":47.8,"fk1d":38.66,"sk1d":47.8,"l1":40.55,"l2":41.9,"l3":44.02,"sl":50.19,"d":4.8,"t":null},{"a":"URA","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":30.26,"fk":31.98,"sk":38.43,"fk1d":31.98,"sk1d":38.43,"l1":32.58,"l2":33.8,"l3":35.73,"sl":41.42,"d":7.65,"t":null},{"a":"XBI","cls":"tradfi","reg":"BULL · LONG ARMED","px":158.12,"fk":157.76,"sk":145.98,"fk1d":157.76,"sk1d":145.98,"l1":152.03,"l2":147.61,"l3":141.23,"sl":125.52,"d":4.0,"t":null},{"a":"XOP","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":160.49,"fk":165.04,"sk":173.08,"fk1d":165.04,"sk1d":173.08,"l1":166.51,"l2":170.82,"l3":177.5,"sl":196.63,"d":3.75,"t":null},{"a":"XRT","cls":"tradfi","reg":"FLAT","px":84.45,"fk":86.73,"sk":85.74,"fk1d":86.73,"sk1d":85.74,"l1":83.3,"l2":81.75,"l3":79.49,"sl":73.75,"d":1.39,"t":null},{"a":"XLB","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":48.85,"fk":50.3,"sk":50.69,"fk1d":50.3,"sk1d":50.69,"l1":50.16,"l2":51.27,"l3":52.98,"sl":57.82,"d":2.68,"t":null},{"a":"XLC","cls":"tradfi","reg":"FLAT","px":115.23,"fk":107.71,"sk":109.82,"fk1d":107.71,"sk1d":109.82,"l1":111.92,"l2":109.7,"l3":106.46,"sl":98.27,"d":2.96,"t":null},{"a":"XLE","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":60.55,"fk":61.06,"sk":61.24,"fk1d":61.06,"sk1d":61.24,"l1":62.01,"l2":63.44,"l3":65.63,"sl":71.86,"d":2.42,"t":null},{"a":"XLF","cls":"tradfi","reg":"FLAT","px":54.95,"fk":54.66,"sk":54.89,"fk1d":54.66,"sk1d":54.89,"l1":56.09,"l2":56.97,"l3":58.32,"sl":62.08,"d":2.07,"t":null},{"a":"XLI","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":166.75,"fk":167.82,"sk":168.67,"fk1d":167.82,"sk1d":168.67,"l1":171.44,"l2":175.29,"l3":181.22,"sl":198.06,"d":2.81,"t":null},{"a":"XLK","cls":"tradfi","reg":"BEAR · SHORT ARMED","px":168.59,"fk":173.09,"sk":174.29,"fk1d":173.09,"sk1d":174.29,"l1":179.6,"l2":187.15,"l3":199.08,"sl":234.73,"d":6.53,"t":null},{"a":"XLP","cls":"tradfi","reg":"FLAT","px":87.26,"fk":88.45,"sk":85.95,"fk1d":88.45,"sk1d":85.95,"l1":86.22,"l2":85.06,"l3":83.34,"sl":78.93,"d":1.2,"t":null},{"a":"XLRE","cls":"tradfi","reg":"BULL · LONG ARMED","px":43.94,"fk":43.27,"sk":42.67,"fk1d":43.27,"sk1d":42.67,"l1":43.09,"l2":42.63,"l3":41.96,"sl":40.22,"d":1.97,"t":null},{"a":"XLU","cls":"tradfi","reg":"FLAT","px":42.84,"fk":42.7,"sk":43.01,"fk1d":42.7,"sk1d":43.01,"l1":43.52,"l2":44.14,"l3":45.09,"sl":47.71,"d":1.6,"t":null},{"a":"XLV","cls":"tradfi","reg":"FLAT","px":178.06,"fk":179.89,"sk":169.41,"fk1d":179.89,"sk1d":169.41,"l1":181.31,"l2":184.2,"l3":188.62,"sl":200.93,"d":1.82,"t":null},{"a":"XLY","cls":"tradfi","reg":"BULL · LONG ARMED","px":117.54,"fk":115.21,"sk":115.12,"fk1d":115.21,"sk1d":115.12,"l1":114.74,"l2":112.56,"l3":109.36,"sl":101.27,"d":2.44,"t":null},{"a":"BTC","cls":"crypto","reg":"BEAR · SHORT ARMED","px":45031.08,"fk":51633.56,"sk":59279.84,"fk1d":51633.56,"sk1d":59279.84,"l1":51637.08,"l2":55418.68,"l3":61616.64,"sl":81747.81,"d":14.67,"t":null},{"a":"ETH","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1485.96,"fk":1574.5,"sk":1856.23,"fk1d":1574.5,"sk1d":1856.23,"l1":1693.82,"l2":1803.58,"l3":1981.7,"sl":2547.5,"d":13.99,"t":null},{"a":"BNB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":440.7,"fk":492.88,"sk":561.61,"fk1d":492.88,"sk1d":561.61,"l1":499.57,"l2":534.58,"l3":591.76,"sl":775.94,"d":13.36,"t":null},{"a":"SOL","cls":"crypto","reg":"BEAR · SHORT ARMED","px":57.86,"fk":66.05,"sk":78.17,"fk1d":66.05,"sk1d":78.17,"l1":65.93,"l2":70.61,"l3":78.25,"sl":102.93,"d":13.95,"t":null},{"a":"XRP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.7544,"fk":0.8555,"sk":1.0269,"fk1d":0.8555,"sk1d":1.0269,"l1":0.8508,"l2":0.9029,"l3":0.987,"sl":1.2517,"d":12.78,"t":null},{"a":"ADA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1259,"fk":0.1418,"sk":0.1699,"fk1d":0.1418,"sk1d":0.1699,"l1":0.1444,"l2":0.1529,"l3":0.1666,"sl":0.2095,"d":14.68,"t":null},{"a":"DOGE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.04779,"fk":0.054011,"sk":0.066865,"fk1d":0.054011,"sk1d":0.066865,"l1":0.054445,"l2":0.058534,"l3":0.065251,"sl":0.087176,"d":13.92,"t":null},{"a":"AVAX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":5.755,"fk":6.3734,"sk":7.6072,"fk1d":6.3734,"sk1d":7.6072,"l1":6.4769,"l2":6.8301,"l3":7.3964,"sl":9.1467,"d":12.54,"t":null},{"a":"LINK","cls":"crypto","reg":"BEAR · SHORT ARMED","px":7.697,"fk":8.0973,"sk":9.7434,"fk1d":8.0973,"sk1d":9.7434,"l1":8.5578,"l2":9.0555,"l3":9.8569,"sl":12.36,"d":11.18,"t":null},{"a":"DOT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.554,"fk":0.5978,"sk":0.7428,"fk1d":0.5978,"sk1d":0.7428,"l1":0.6526,"l2":0.7043,"l3":0.7897,"sl":1.0716,"d":17.79,"t":null},{"a":"UNI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":4.305,"fk":4.6159,"sk":5.4929,"fk1d":4.6159,"sk1d":5.4929,"l1":4.9572,"l2":5.3568,"l3":6.0173,"sl":8.2049,"d":15.15,"t":null},{"a":"LTC","cls":"crypto","reg":"FLAT","px":41.63,"fk":41.66,"sk":50.07,"fk1d":41.66,"sk1d":50.07,"l1":39.06,"l2":36.46,"l3":32.89,"sl":24.97,"d":6.58,"t":null},{"a":"ATOM","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.902,"fk":1.0777,"sk":1.337,"fk1d":1.0777,"sk1d":1.337,"l1":1.0237,"l2":1.0851,"l3":1.1842,"sl":1.495,"d":13.49,"t":null},{"a":"NEAR","cls":"crypto","reg":"BEAR · SHORT ARMED","px":2.17,"fk":2.7247,"sk":3.3126,"fk1d":2.7247,"sk1d":3.3126,"l1":2.5958,"l2":2.7977,"l3":3.1304,"sl":4.2238,"d":19.62,"t":null},{"a":"APT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.3463,"fk":0.3817,"sk":0.4989,"fk1d":0.3817,"sk1d":0.4989,"l1":0.4006,"l2":0.432,"l3":0.4838,"sl":0.6541,"d":15.69,"t":null},{"a":"ARB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.104,"fk":0.1156,"sk":0.1291,"fk1d":0.1156,"sk1d":0.1291,"l1":0.1205,"l2":0.128,"l3":0.1402,"sl":0.1788,"d":15.85,"t":null},{"a":"OP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0586,"fk":0.069833,"sk":0.088904,"fk1d":0.069833,"sk1d":0.088904,"l1":0.065632,"l2":0.069832,"l3":0.076643,"sl":0.098229,"d":12.0,"t":null},{"a":"SUI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.5638,"fk":0.651,"sk":0.7835,"fk1d":0.651,"sk1d":0.7835,"l1":0.6425,"l2":0.6838,"l3":0.7508,"sl":0.9634,"d":13.95,"t":null},{"a":"INJ","cls":"crypto","reg":"FLAT","px":4.906,"fk":5.9543,"sk":5.8552,"fk1d":5.9543,"sk1d":5.8552,"l1":4.35,"l2":4.0132,"l3":3.5562,"sl":2.5762,"d":12.78,"t":null},{"a":"TIA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2326,"fk":0.2777,"sk":0.3447,"fk1d":0.2777,"sk1d":0.3447,"l1":0.2833,"l2":0.3113,"l3":0.3586,"sl":0.5227,"d":21.81,"t":null},{"a":"SEI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.02961,"fk":0.034996,"sk":0.045275,"fk1d":0.034996,"sk1d":0.045275,"l1":0.0336,"l2":0.035722,"l3":0.03916,"sl":0.050032,"d":13.47,"t":null},{"a":"FET","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0786,"fk":0.086548,"sk":0.1298,"fk1d":0.086548,"sk1d":0.1298,"l1":0.08997,"l2":0.097055,"l3":0.1087,"sl":0.1473,"d":14.47,"t":null},{"a":"RENDER","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1.009,"fk":1.2348,"sk":1.4615,"fk1d":1.2348,"sk1d":1.4615,"l1":1.1707,"l2":1.2532,"l3":1.3881,"sl":1.8228,"d":16.03,"t":null},{"a":"AAVE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":91.52,"fk":98.84,"sk":113.52,"fk1d":98.84,"sk1d":113.52,"l1":105.71,"l2":113.92,"l3":127.44,"sl":171.88,"d":15.5,"t":null},{"a":"FIL","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.4488,"fk":0.4477,"sk":0.5897,"fk1d":0.4477,"sk1d":0.5897,"l1":0.5064,"l2":0.5519,"l3":0.6278,"sl":0.8852,"d":12.84,"t":null},{"a":"ETC","cls":"crypto","reg":"BEAR · SHORT ARMED","px":4.79,"fk":5.199,"sk":6.6071,"fk1d":5.199,"sk1d":6.6071,"l1":5.6151,"l2":6.0426,"l3":6.7455,"sl":9.046,"d":17.23,"t":null},{"a":"BCH","cls":"crypto","reg":"BEAR · SHORT ARMED","px":175.5,"fk":201.19,"sk":232.75,"fk1d":201.19,"sk1d":232.75,"l1":205.22,"l2":221.75,"l3":249.09,"sl":339.6,"d":16.93,"t":null},{"a":"TRX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2784,"fk":0.2804,"sk":0.3087,"fk1d":0.2804,"sk1d":0.3087,"l1":0.2926,"l2":0.3012,"l3":0.3146,"sl":0.3534,"d":5.1,"t":null},{"a":"HBAR","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0453,"fk":0.053792,"sk":0.065859,"fk1d":0.053792,"sk1d":0.065859,"l1":0.053169,"l2":0.057513,"l3":0.064703,"sl":0.088584,"d":17.37,"t":null},{"a":"ALGO","cls":"crypto","reg":"FLAT","px":0.0985,"fk":0.099384,"sk":0.1016,"fk1d":0.099384,"sk1d":0.1016,"l1":0.089186,"l2":0.079487,"l3":0.066879,"sl":0.042196,"d":10.44,"t":null},{"a":"ICP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1.444,"fk":1.7268,"sk":2.2162,"fk1d":1.7268,"sk1d":2.2162,"l1":1.6792,"l2":1.8153,"l3":2.0403,"sl":2.7864,"d":16.29,"t":null},{"a":"VET","cls":"crypto","reg":"FLAT","px":0.004405,"fk":0.004581,"sk":0.005669,"fk1d":0.004581,"sk1d":0.005669,"l1":0.004165,"l2":0.003875,"l3":0.003478,"sl":0.002608,"d":5.77,"t":null},{"a":"SAND","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.02777,"fk":0.033086,"sk":0.043599,"fk1d":0.033086,"sk1d":0.043599,"l1":0.032284,"l2":0.034654,"l3":0.038539,"sl":0.051164,"d":16.26,"t":null},{"a":"MANA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0469,"fk":0.05538,"sk":0.066061,"fk1d":0.05538,"sk1d":0.066061,"l1":0.052705,"l2":0.055632,"l3":0.06033,"sl":0.074892,"d":12.38,"t":null},{"a":"AXS","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.506,"fk":0.5984,"sk":0.7492,"fk1d":0.5984,"sk1d":0.7492,"l1":0.5837,"l2":0.624,"l3":0.6899,"sl":0.9014,"d":15.35,"t":null},{"a":"APE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0489,"fk":0.052292,"sk":0.076741,"fk1d":0.052292,"sk1d":0.076741,"l1":0.063419,"l2":0.073432,"l3":0.091493,"sl":0.1645,"d":29.69,"t":null},{"a":"CRV","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.129,"fk":0.1366,"sk":0.1717,"fk1d":0.1366,"sk1d":0.1717,"l1":0.1497,"l2":0.1619,"l3":0.1822,"sl":0.2497,"d":16.02,"t":null},{"a":"LDO","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2063,"fk":0.2194,"sk":0.27,"fk1d":0.2194,"sk1d":0.27,"l1":0.2435,"l2":0.2644,"l3":0.2991,"sl":0.4155,"d":18.05,"t":null},{"a":"RUNE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.436,"fk":0.5041,"sk":0.5627,"fk1d":0.5041,"sk1d":0.5627,"l1":0.5201,"l2":0.5677,"l3":0.6474,"sl":0.9192,"d":19.28,"t":null},{"a":"GALA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.000892,"fk":0.001198,"sk":0.001749,"fk1d":0.001198,"sk1d":0.001749,"l1":0.001041,"l2":0.001127,"l3":0.00127,"sl":0.001746,"d":16.72,"t":null},{"a":"SHIB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":3.13e-06,"fk":3.64e-06,"sk":4.29e-06,"fk1d":3.64e-06,"sk1d":4.29e-06,"l1":3.5e-06,"l2":3.72e-06,"l3":4.08e-06,"sl":5.22e-06,"d":11.78,"t":null},{"a":"PEPE","cls":"crypto","reg":"FLAT","px":3.91e-06,"fk":3.59e-06,"sk":3.62e-06,"fk1d":3.59e-06,"sk1d":3.62e-06,"l1":3.55e-06,"l2":3.27e-06,"l3":2.89e-06,"sl":2.08e-06,"d":10.05,"t":null},{"a":"WIF","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1074,"fk":0.1241,"sk":0.1665,"fk1d":0.1241,"sk1d":0.1665,"l1":0.127,"l2":0.1361,"l3":0.1509,"sl":0.199,"d":18.25,"t":null},{"a":"STX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1851,"fk":0.2163,"sk":0.2571,"fk1d":0.2163,"sk1d":0.2571,"l1":0.2212,"l2":0.2432,"l3":0.2804,"sl":0.41,"d":19.48,"t":null},{"a":"IMX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0695,"fk":0.078814,"sk":0.1026,"fk1d":0.078814,"sk1d":0.1026,"l1":0.077984,"l2":0.083018,"l3":0.091184,"sl":0.1171,"d":12.21,"t":null},{"a":"GRT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0138,"fk":0.016775,"sk":0.019069,"fk1d":0.016775,"sk1d":0.019069,"l1":0.015661,"l2":0.016655,"l3":0.018265,"sl":0.023362,"d":13.48,"t":null},{"a":"SNX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1151,"fk":0.136,"sk":0.1845,"fk1d":0.136,"sk1d":0.1845,"l1":0.1258,"l2":0.1342,"l3":0.1479,"sl":0.1914,"d":9.31,"t":null},{"a":"CHZ","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.00642,"fk":0.007442,"sk":0.009817,"fk1d":0.007442,"sk1d":0.009817,"l1":0.007224,"l2":0.007704,"l3":0.008484,"sl":0.010972,"d":12.53,"t":null}],"tactical4h":[{"a":"BTC","cls":"crypto","reg":"BEAR · SHORT ARMED","px":45031.08,"fk":45968.86,"sk":51316.03,"fk1d":51633.56,"sk1d":59279.84,"l1":51637.08,"l2":55418.68,"l3":61616.64,"sl":81747.81,"d":14.67,"t":null},{"a":"ETH","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1485.96,"fk":1501.34,"sk":1632.05,"fk1d":1574.5,"sk1d":1856.23,"l1":1693.82,"l2":1803.58,"l3":1981.7,"sl":2547.5,"d":13.99,"t":null},{"a":"BNB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":440.7,"fk":444.78,"sk":497.3,"fk1d":492.88,"sk1d":561.61,"l1":499.57,"l2":534.58,"l3":591.76,"sl":775.94,"d":13.36,"t":null},{"a":"SOL","cls":"crypto","reg":"BEAR · SHORT ARMED","px":57.86,"fk":58.57,"sk":65.71,"fk1d":66.05,"sk1d":78.17,"l1":65.93,"l2":70.61,"l3":78.25,"sl":102.93,"d":13.95,"t":null},{"a":"XRP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.7544,"fk":0.7674,"sk":0.8294,"fk1d":0.8555,"sk1d":1.0269,"l1":0.8508,"l2":0.9029,"l3":0.987,"sl":1.2517,"d":12.78,"t":null},{"a":"ADA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1259,"fk":0.1283,"sk":0.1399,"fk1d":0.1418,"sk1d":0.1699,"l1":0.1444,"l2":0.1529,"l3":0.1666,"sl":0.2095,"d":14.68,"t":null},{"a":"DOGE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.04779,"fk":0.048478,"sk":0.052133,"fk1d":0.054011,"sk1d":0.066865,"l1":0.054445,"l2":0.058534,"l3":0.065251,"sl":0.087176,"d":13.92,"t":null},{"a":"AVAX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":5.755,"fk":5.8794,"sk":6.4535,"fk1d":6.3734,"sk1d":7.6072,"l1":6.4769,"l2":6.8301,"l3":7.3964,"sl":9.1467,"d":12.54,"t":null},{"a":"LINK","cls":"crypto","reg":"BEAR · SHORT ARMED","px":7.697,"fk":7.7016,"sk":8.344,"fk1d":8.0973,"sk1d":9.7434,"l1":8.5578,"l2":9.0555,"l3":9.8569,"sl":12.36,"d":11.18,"t":null},{"a":"DOT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.554,"fk":0.5635,"sk":0.6171,"fk1d":0.5978,"sk1d":0.7428,"l1":0.6526,"l2":0.7043,"l3":0.7897,"sl":1.0716,"d":17.79,"t":null}],"mtf":{"4H":[{"a":"BTC","cls":"crypto","reg":"BEAR · SHORT ARMED","px":45031.08,"fk":45968.86,"sk":51316.03,"fk1d":51633.56,"sk1d":59279.84,"l1":50731.91,"l2":54447.23,"l3":60536.53,"sl":80314.81,"d":12.66,"t":null},{"a":"ETH","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1485.96,"fk":1501.34,"sk":1632.05,"fk1d":1574.5,"sk1d":1856.23,"l1":1659.16,"l2":1766.67,"l3":1941.15,"sl":2495.37,"d":11.66,"t":null},{"a":"BNB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":440.7,"fk":444.78,"sk":497.3,"fk1d":492.88,"sk1d":561.61,"l1":492.54,"l2":527.06,"l3":583.43,"sl":765.02,"d":11.76,"t":null},{"a":"SOL","cls":"crypto","reg":"BEAR · SHORT ARMED","px":57.86,"fk":58.57,"sk":65.71,"fk1d":66.05,"sk1d":78.17,"l1":64.66,"l2":69.25,"l3":76.75,"sl":100.95,"d":11.76,"t":null},{"a":"XRP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.7544,"fk":0.7674,"sk":0.8294,"fk1d":0.8555,"sk1d":1.0269,"l1":0.8355,"l2":0.8866,"l3":0.9693,"sl":1.2292,"d":10.75,"t":null},{"a":"ADA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1259,"fk":0.1283,"sk":0.1399,"fk1d":0.1418,"sk1d":0.1699,"l1":0.1404,"l2":0.1486,"l3":0.162,"sl":0.2037,"d":11.48,"t":null},{"a":"DOGE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.04779,"fk":0.048478,"sk":0.052133,"fk1d":0.054011,"sk1d":0.066865,"l1":0.053687,"l2":0.057719,"l3":0.064342,"sl":0.085962,"d":12.34,"t":null},{"a":"AVAX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":5.755,"fk":5.8794,"sk":6.4535,"fk1d":6.3734,"sk1d":7.6072,"l1":6.3437,"l2":6.6896,"l3":7.2443,"sl":8.9586,"d":10.23,"t":null},{"a":"LINK","cls":"crypto","reg":"BEAR · SHORT ARMED","px":7.697,"fk":7.7016,"sk":8.344,"fk1d":8.0973,"sk1d":9.7434,"l1":8.4435,"l2":8.9346,"l3":9.7253,"sl":12.19,"d":9.7,"t":null},{"a":"DOT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.554,"fk":0.5635,"sk":0.6171,"fk1d":0.5978,"sk1d":0.7428,"l1":0.6335,"l2":0.6837,"l3":0.7666,"sl":1.0403,"d":14.35,"t":null},{"a":"UNI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":4.305,"fk":4.3332,"sk":4.5729,"fk1d":4.6159,"sk1d":5.4929,"l1":4.8735,"l2":5.2663,"l3":5.9158,"sl":8.0664,"d":13.21,"t":null},{"a":"LTC","cls":"crypto","reg":"FLAT","px":41.63,"fk":41.84,"sk":39.87,"fk1d":41.66,"sk1d":50.07,"l1":38.29,"l2":35.75,"l3":32.24,"sl":24.48,"d":8.71,"t":null},{"a":"ATOM","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.902,"fk":0.9344,"sk":1.0678,"fk1d":1.0777,"sk1d":1.337,"l1":1.0024,"l2":1.0625,"l3":1.1596,"sl":1.4639,"d":11.13,"t":null},{"a":"NEAR","cls":"crypto","reg":"BEAR · SHORT ARMED","px":2.17,"fk":2.3185,"sk":2.8063,"fk1d":2.7247,"sk1d":3.3126,"l1":2.5164,"l2":2.7121,"l3":3.0346,"sl":4.0945,"d":15.96,"t":null},{"a":"APT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.3463,"fk":0.3535,"sk":0.3849,"fk1d":0.3817,"sk1d":0.4989,"l1":0.3936,"l2":0.4244,"l3":0.4752,"sl":0.6425,"d":13.66,"t":null},{"a":"ARB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.104,"fk":0.1061,"sk":0.1168,"fk1d":0.1156,"sk1d":0.1291,"l1":0.1171,"l2":0.1244,"l3":0.1363,"sl":0.1737,"d":12.59,"t":null},{"a":"OP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0586,"fk":0.060749,"sk":0.072945,"fk1d":0.069833,"sk1d":0.088904,"l1":0.065138,"l2":0.069307,"l3":0.076066,"sl":0.09749,"d":11.16,"t":null},{"a":"SUI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.5638,"fk":0.5742,"sk":0.6363,"fk1d":0.651,"sk1d":0.7835,"l1":0.6292,"l2":0.6696,"l3":0.7353,"sl":0.9435,"d":11.59,"t":null},{"a":"INJ","cls":"crypto","reg":"FLAT","px":4.906,"fk":4.9846,"sk":5.8501,"fk1d":5.9543,"sk1d":5.8552,"l1":5.4981,"l2":5.9595,"l3":6.7254,"sl":9.2838,"d":12.07,"t":null},{"a":"TIA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2326,"fk":0.2406,"sk":0.2972,"fk1d":0.2777,"sk1d":0.3447,"l1":0.2745,"l2":0.3016,"l3":0.3474,"sl":0.5063,"d":18.0,"t":null},{"a":"SEI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.02961,"fk":0.030119,"sk":0.034123,"fk1d":0.034996,"sk1d":0.045275,"l1":0.032865,"l2":0.034941,"l3":0.038304,"sl":0.048938,"d":10.99,"t":null},{"a":"FET","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0786,"fk":0.081154,"sk":0.097942,"fk1d":0.086548,"sk1d":0.1298,"l1":0.088625,"l2":0.095605,"l3":0.1071,"sl":0.1451,"d":12.75,"t":null},{"a":"RENDER","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1.009,"fk":1.0334,"sk":1.1466,"fk1d":1.2348,"sk1d":1.4615,"l1":1.1425,"l2":1.223,"l3":1.3546,"sl":1.7788,"d":13.23,"t":null},{"a":"AAVE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":91.52,"fk":92.2,"sk":95.55,"fk1d":98.84,"sk1d":113.52,"l1":104.05,"l2":112.13,"l3":125.44,"sl":169.19,"d":13.69,"t":null},{"a":"FIL","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.4488,"fk":0.4394,"sk":0.4944,"fk1d":0.4477,"sk1d":0.5897,"l1":0.5045,"l2":0.5498,"l3":0.6254,"sl":0.8818,"d":12.41,"t":null},{"a":"ETC","cls":"crypto","reg":"BEAR · SHORT ARMED","px":4.79,"fk":4.8447,"sk":5.0324,"fk1d":5.199,"sk1d":6.6071,"l1":5.4477,"l2":5.8624,"l3":6.5443,"sl":8.7763,"d":13.73,"t":null},{"a":"BCH","cls":"crypto","reg":"BEAR · SHORT ARMED","px":175.5,"fk":180.0,"sk":197.25,"fk1d":201.19,"sk1d":232.75,"l1":200.61,"l2":216.78,"l3":243.5,"sl":331.98,"d":14.31,"t":null},{"a":"TRX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2784,"fk":0.2799,"sk":0.2778,"fk1d":0.2804,"sk1d":0.3087,"l1":0.2923,"l2":0.3009,"l3":0.3144,"sl":0.3531,"d":5.0,"t":null},{"a":"HBAR","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0453,"fk":0.046584,"sk":0.052006,"fk1d":0.053792,"sk1d":0.065859,"l1":0.051779,"l2":0.05601,"l3":0.063012,"sl":0.086269,"d":14.3,"t":null},{"a":"ALGO","cls":"crypto","reg":"FLAT","px":0.0985,"fk":0.1015,"sk":0.09766,"fk1d":0.099384,"sk1d":0.1016,"l1":0.085821,"l2":0.076487,"l3":0.064355,"sl":0.040604,"d":14.77,"t":null},{"a":"ICP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1.444,"fk":1.4617,"sk":1.7009,"fk1d":1.7268,"sk1d":2.2162,"l1":1.6416,"l2":1.7746,"l3":1.9946,"sl":2.7239,"d":13.68,"t":null},{"a":"VET","cls":"crypto","reg":"FLAT","px":0.004405,"fk":0.004365,"sk":0.004517,"fk1d":0.004581,"sk1d":0.005669,"l1":0.004029,"l2":0.003749,"l3":0.003365,"sl":0.002523,"d":9.33,"t":null},{"a":"SAND","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.02777,"fk":0.028495,"sk":0.031706,"fk1d":0.033086,"sk1d":0.043599,"l1":0.031473,"l2":0.033783,"l3":0.03757,"sl":0.049877,"d":13.33,"t":null},{"a":"MANA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0469,"fk":0.047801,"sk":0.052162,"fk1d":0.05538,"sk1d":0.066061,"l1":0.051512,"l2":0.054373,"l3":0.058965,"sl":0.073197,"d":9.83,"t":null},{"a":"AXS","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.506,"fk":0.5191,"sk":0.5727,"fk1d":0.5984,"sk1d":0.7492,"l1":0.5704,"l2":0.6099,"l3":0.6742,"sl":0.8809,"d":12.73,"t":null},{"a":"APE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0489,"fk":0.049872,"sk":0.04874,"fk1d":0.052292,"sk1d":0.076741,"l1":0.062048,"l2":0.071845,"l3":0.089516,"sl":0.1609,"d":26.89,"t":null},{"a":"CRV","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.129,"fk":0.1301,"sk":0.1585,"fk1d":0.1366,"sk1d":0.1717,"l1":0.1467,"l2":0.1587,"l3":0.1786,"sl":0.2447,"d":13.71,"t":null},{"a":"LDO","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2063,"fk":0.2121,"sk":0.225,"fk1d":0.2194,"sk1d":0.27,"l1":0.2386,"l2":0.2591,"l3":0.2931,"sl":0.4071,"d":15.67,"t":null},{"a":"RUNE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.436,"fk":0.4432,"sk":0.4596,"fk1d":0.5041,"sk1d":0.5627,"l1":0.5041,"l2":0.5503,"l3":0.6276,"sl":0.891,"d":15.62,"t":null},{"a":"GALA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.000892,"fk":0.00096003,"sk":0.00116,"fk1d":0.001198,"sk1d":0.001749,"l1":0.001026,"l2":0.001111,"l3":0.001252,"sl":0.001722,"d":15.08,"t":null},{"a":"SHIB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":3.13e-06,"fk":3.19e-06,"sk":3.51e-06,"fk1d":3.64e-06,"sk1d":4.29e-06,"l1":3.45e-06,"l2":3.67e-06,"l3":4.02e-06,"sl":5.15e-06,"d":10.21,"t":null},{"a":"PEPE","cls":"crypto","reg":"FLAT","px":3.91e-06,"fk":3.92e-06,"sk":3.78e-06,"fk1d":3.59e-06,"sk1d":3.62e-06,"l1":3.49e-06,"l2":3.21e-06,"l3":2.84e-06,"sl":2.04e-06,"d":12.0,"t":null},{"a":"WIF","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1074,"fk":0.1111,"sk":0.1218,"fk1d":0.1241,"sk1d":0.1665,"l1":0.1227,"l2":0.1315,"l3":0.1458,"sl":0.1922,"d":14.22,"t":null},{"a":"STX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1851,"fk":0.1901,"sk":0.2076,"fk1d":0.2163,"sk1d":0.2571,"l1":0.216,"l2":0.2376,"l3":0.2739,"sl":0.4005,"d":16.71,"t":null},{"a":"IMX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0695,"fk":0.071485,"sk":0.083483,"fk1d":0.078814,"sk1d":0.1026,"l1":0.07716,"l2":0.082141,"l3":0.09022,"sl":0.1159,"d":11.02,"t":null},{"a":"GRT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0138,"fk":0.013958,"sk":0.015785,"fk1d":0.016775,"sk1d":0.019069,"l1":0.015365,"l2":0.01634,"l3":0.01792,"sl":0.02292,"d":11.34,"t":null},{"a":"SNX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1151,"fk":0.113,"sk":0.1302,"fk1d":0.136,"sk1d":0.1845,"l1":0.1259,"l2":0.1343,"l3":0.148,"sl":0.1916,"d":9.4,"t":null},{"a":"CHZ","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.00642,"fk":0.006702,"sk":0.007988,"fk1d":0.007442,"sk1d":0.009817,"l1":0.007125,"l2":0.007598,"l3":0.008368,"sl":0.010822,"d":10.98,"t":null}],"1H":[{"a":"BTC","cls":"crypto","reg":"BEAR · SHORT ARMED","px":45031.08,"fk":45644.64,"sk":46055.87,"fk1d":51633.56,"sk1d":59279.84,"l1":50792.82,"l2":54512.6,"l3":60609.22,"sl":80411.25,"d":12.8,"t":null},{"a":"ETH","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1485.96,"fk":1514.08,"sk":1507.54,"fk1d":1574.5,"sk1d":1856.23,"l1":1658.54,"l2":1766.02,"l3":1940.43,"sl":2494.45,"d":11.61,"t":null},{"a":"BNB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":440.7,"fk":445.72,"sk":445.62,"fk1d":492.88,"sk1d":561.61,"l1":493.15,"l2":527.71,"l3":584.16,"sl":765.97,"d":11.9,"t":null},{"a":"SOL","cls":"crypto","reg":"BEAR · SHORT ARMED","px":57.86,"fk":58.23,"sk":58.4,"fk1d":66.05,"sk1d":78.17,"l1":64.88,"l2":69.48,"l3":77.0,"sl":101.29,"d":12.13,"t":null},{"a":"XRP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.7544,"fk":0.7638,"sk":0.7703,"fk1d":0.8555,"sk1d":1.0269,"l1":0.8364,"l2":0.8876,"l3":0.9703,"sl":1.2305,"d":10.88,"t":null},{"a":"ADA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1259,"fk":0.1264,"sk":0.1283,"fk1d":0.1418,"sk1d":0.1699,"l1":0.1403,"l2":0.1486,"l3":0.1619,"sl":0.2036,"d":11.44,"t":null},{"a":"DOGE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.04779,"fk":0.048626,"sk":0.048284,"fk1d":0.054011,"sk1d":0.066865,"l1":0.053798,"l2":0.057839,"l3":0.064476,"sl":0.08614,"d":12.57,"t":null},{"a":"AVAX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":5.755,"fk":5.8075,"sk":5.9271,"fk1d":6.3734,"sk1d":7.6072,"l1":6.3437,"l2":6.6896,"l3":7.2443,"sl":8.9586,"d":10.23,"t":null},{"a":"LINK","cls":"crypto","reg":"BEAR · SHORT ARMED","px":7.697,"fk":7.7663,"sk":7.6669,"fk1d":8.0973,"sk1d":9.7434,"l1":8.4446,"l2":8.9357,"l3":9.7265,"sl":12.19,"d":9.71,"t":null},{"a":"DOT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.554,"fk":0.5547,"sk":0.5626,"fk1d":0.5978,"sk1d":0.7428,"l1":0.6358,"l2":0.6862,"l3":0.7694,"sl":1.0439,"d":14.76,"t":null},{"a":"UNI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":4.305,"fk":4.3189,"sk":4.2595,"fk1d":4.6159,"sk1d":5.4929,"l1":4.8825,"l2":5.276,"l3":5.9267,"sl":8.0813,"d":13.41,"t":null},{"a":"LTC","cls":"crypto","reg":"FLAT","px":41.63,"fk":42.05,"sk":41.47,"fk1d":41.66,"sk1d":50.07,"l1":38.34,"l2":35.78,"l3":32.27,"sl":24.51,"d":8.6,"t":null},{"a":"ATOM","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.902,"fk":0.9134,"sk":0.9406,"fk1d":1.0777,"sk1d":1.337,"l1":1.0018,"l2":1.062,"l3":1.1589,"sl":1.4631,"d":11.07,"t":null},{"a":"NEAR","cls":"crypto","reg":"BEAR · SHORT ARMED","px":2.17,"fk":2.2252,"sk":2.3343,"fk1d":2.7247,"sk1d":3.3126,"l1":2.5114,"l2":2.7067,"l3":3.0285,"sl":4.0863,"d":15.73,"t":null},{"a":"APT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.3463,"fk":0.3485,"sk":0.3585,"fk1d":0.3817,"sk1d":0.4989,"l1":0.3938,"l2":0.4246,"l3":0.4754,"sl":0.6428,"d":13.7,"t":null},{"a":"ARB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.104,"fk":0.1043,"sk":0.1059,"fk1d":0.1156,"sk1d":0.1291,"l1":0.117,"l2":0.1243,"l3":0.1361,"sl":0.1736,"d":12.48,"t":null},{"a":"OP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0586,"fk":0.060358,"sk":0.062208,"fk1d":0.069833,"sk1d":0.088904,"l1":0.064973,"l2":0.069132,"l3":0.075874,"sl":0.097243,"d":10.88,"t":null},{"a":"SUI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.5638,"fk":0.5709,"sk":0.5821,"fk1d":0.651,"sk1d":0.7835,"l1":0.6299,"l2":0.6704,"l3":0.7361,"sl":0.9446,"d":11.72,"t":null},{"a":"INJ","cls":"crypto","reg":"FLAT","px":4.906,"fk":4.9447,"sk":4.9579,"fk1d":5.9543,"sk1d":5.8552,"l1":5.5212,"l2":5.9846,"l3":6.7537,"sl":9.3229,"d":12.54,"t":null},{"a":"TIA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2326,"fk":0.2351,"sk":0.2427,"fk1d":0.2777,"sk1d":0.3447,"l1":0.2749,"l2":0.302,"l3":0.3479,"sl":0.5071,"d":18.17,"t":null},{"a":"SEI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.02961,"fk":0.029787,"sk":0.030201,"fk1d":0.034996,"sk1d":0.045275,"l1":0.032964,"l2":0.035046,"l3":0.038419,"sl":0.049085,"d":11.33,"t":null},{"a":"FET","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0786,"fk":0.081528,"sk":0.084887,"fk1d":0.086548,"sk1d":0.1298,"l1":0.088961,"l2":0.095967,"l3":0.1075,"sl":0.1456,"d":13.18,"t":null},{"a":"RENDER","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1.009,"fk":1.025,"sk":1.0453,"fk1d":1.2348,"sk1d":1.4615,"l1":1.1425,"l2":1.223,"l3":1.3546,"sl":1.7788,"d":13.23,"t":null},{"a":"AAVE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":91.52,"fk":92.9,"sk":92.32,"fk1d":98.84,"sk1d":113.52,"l1":103.88,"l2":111.95,"l3":125.24,"sl":168.92,"d":13.51,"t":null},{"a":"FIL","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.4488,"fk":0.4451,"sk":0.4467,"fk1d":0.4477,"sk1d":0.5897,"l1":0.5069,"l2":0.5524,"l3":0.6283,"sl":0.886,"d":12.94,"t":null},{"a":"ETC","cls":"crypto","reg":"BEAR · SHORT ARMED","px":4.79,"fk":4.8102,"sk":4.8379,"fk1d":5.199,"sk1d":6.6071,"l1":5.4588,"l2":5.8744,"l3":6.5577,"sl":8.7942,"d":13.96,"t":null},{"a":"BCH","cls":"crypto","reg":"BEAR · SHORT ARMED","px":175.5,"fk":175.16,"sk":179.24,"fk1d":201.19,"sk1d":232.75,"l1":200.78,"l2":216.96,"l3":243.7,"sl":332.26,"d":14.41,"t":null},{"a":"TRX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2784,"fk":0.2807,"sk":0.2794,"fk1d":0.2804,"sk1d":0.3087,"l1":0.2917,"l2":0.3003,"l3":0.3137,"sl":0.3524,"d":4.78,"t":null},{"a":"HBAR","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0453,"fk":0.045139,"sk":0.046224,"fk1d":0.053792,"sk1d":0.065859,"l1":0.051965,"l2":0.05621,"l3":0.063238,"sl":0.086578,"d":14.71,"t":null},{"a":"ALGO","cls":"crypto","reg":"FLAT","px":0.0985,"fk":0.1008,"sk":0.1002,"fk1d":0.099384,"sk1d":0.1016,"l1":0.085695,"l2":0.076375,"l3":0.06426,"sl":0.040544,"d":14.94,"t":null},{"a":"ICP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1.444,"fk":1.4515,"sk":1.4775,"fk1d":1.7268,"sk1d":2.2162,"l1":1.6489,"l2":1.7825,"l3":2.0034,"sl":2.736,"d":14.19,"t":null},{"a":"VET","cls":"crypto","reg":"FLAT","px":0.004405,"fk":0.004405,"sk":0.004312,"fk1d":0.004581,"sk1d":0.005669,"l1":0.004056,"l2":0.003774,"l3":0.003388,"sl":0.00254,"d":8.6,"t":null},{"a":"SAND","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.02777,"fk":0.027877,"sk":0.02859,"fk1d":0.033086,"sk1d":0.043599,"l1":0.031601,"l2":0.03392,"l3":0.037723,"sl":0.05008,"d":13.79,"t":null},{"a":"MANA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0469,"fk":0.046849,"sk":0.048047,"fk1d":0.05538,"sk1d":0.066061,"l1":0.05162,"l2":0.054487,"l3":0.059089,"sl":0.073351,"d":10.06,"t":null},{"a":"AXS","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.506,"fk":0.5074,"sk":0.5225,"fk1d":0.5984,"sk1d":0.7492,"l1":0.571,"l2":0.6105,"l3":0.6748,"sl":0.8817,"d":12.84,"t":null},{"a":"APE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0489,"fk":0.049202,"sk":0.048954,"fk1d":0.052292,"sk1d":0.076741,"l1":0.062111,"l2":0.071918,"l3":0.089606,"sl":0.1611,"d":27.02,"t":null},{"a":"CRV","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.129,"fk":0.13,"sk":0.1311,"fk1d":0.1366,"sk1d":0.1717,"l1":0.1471,"l2":0.1592,"l3":0.1791,"sl":0.2454,"d":14.06,"t":null},{"a":"LDO","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2063,"fk":0.2082,"sk":0.2109,"fk1d":0.2194,"sk1d":0.27,"l1":0.2382,"l2":0.2586,"l3":0.2926,"sl":0.4064,"d":15.48,"t":null},{"a":"RUNE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.436,"fk":0.438,"sk":0.4384,"fk1d":0.5041,"sk1d":0.5627,"l1":0.5087,"l2":0.5552,"l3":0.6332,"sl":0.8991,"d":16.66,"t":null},{"a":"GALA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.000892,"fk":0.00091297,"sk":0.00096994,"fk1d":0.001198,"sk1d":0.001749,"l1":0.001023,"l2":0.001107,"l3":0.001248,"sl":0.001715,"d":14.63,"t":null},{"a":"SHIB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":3.13e-06,"fk":3.17e-06,"sk":3.22e-06,"fk1d":3.64e-06,"sk1d":4.29e-06,"l1":3.45e-06,"l2":3.67e-06,"l3":4.03e-06,"sl":5.16e-06,"d":10.38,"t":null},{"a":"PEPE","cls":"crypto","reg":"FLAT","px":3.91e-06,"fk":3.95e-06,"sk":3.92e-06,"fk1d":3.59e-06,"sk1d":3.62e-06,"l1":3.5e-06,"l2":3.22e-06,"l3":2.85e-06,"sl":2.05e-06,"d":11.72,"t":null},{"a":"WIF","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1074,"fk":0.1089,"sk":0.1121,"fk1d":0.1241,"sk1d":0.1665,"l1":0.1231,"l2":0.1319,"l3":0.1463,"sl":0.1929,"d":14.64,"t":null},{"a":"STX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1851,"fk":0.1865,"sk":0.1892,"fk1d":0.2163,"sk1d":0.2571,"l1":0.2165,"l2":0.2381,"l3":0.2745,"sl":0.4013,"d":16.96,"t":null},{"a":"IMX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0695,"fk":0.071367,"sk":0.072629,"fk1d":0.078814,"sk1d":0.1026,"l1":0.076995,"l2":0.081965,"l3":0.090028,"sl":0.1156,"d":10.78,"t":null},{"a":"GRT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0138,"fk":0.014008,"sk":0.014134,"fk1d":0.016775,"sk1d":0.019069,"l1":0.015392,"l2":0.016369,"l3":0.017952,"sl":0.022961,"d":11.54,"t":null},{"a":"SNX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1151,"fk":0.1141,"sk":0.1131,"fk1d":0.136,"sk1d":0.1845,"l1":0.1264,"l2":0.1348,"l3":0.1485,"sl":0.1923,"d":9.79,"t":null},{"a":"CHZ","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.00642,"fk":0.006584,"sk":0.00667,"fk1d":0.007442,"sk1d":0.009817,"l1":0.007147,"l2":0.007622,"l3":0.008394,"sl":0.010855,"d":11.33,"t":null}],"15m":[{"a":"BTC","cls":"crypto","reg":"BEAR · SHORT ARMED","px":45031.08,"fk":44916.95,"sk":45707.48,"fk1d":51633.56,"sk1d":59279.84,"l1":50834.91,"l2":54557.76,"l3":60659.43,"sl":80477.87,"d":12.89,"t":null},{"a":"ETH","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1485.96,"fk":1489.33,"sk":1512.32,"fk1d":1574.5,"sk1d":1856.23,"l1":1662.61,"l2":1770.35,"l3":1945.19,"sl":2500.56,"d":11.89,"t":null},{"a":"BNB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":440.7,"fk":440.35,"sk":445.27,"fk1d":492.88,"sk1d":561.61,"l1":493.59,"l2":528.19,"l3":584.68,"sl":766.65,"d":12.0,"t":null},{"a":"SOL","cls":"crypto","reg":"BEAR · SHORT ARMED","px":57.86,"fk":57.6,"sk":58.34,"fk1d":66.05,"sk1d":78.17,"l1":64.99,"l2":69.6,"l3":77.13,"sl":101.46,"d":12.32,"t":null},{"a":"XRP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.7544,"fk":0.7541,"sk":0.7653,"fk1d":0.8555,"sk1d":1.0269,"l1":0.8376,"l2":0.8888,"l3":0.9717,"sl":1.2322,"d":11.03,"t":null},{"a":"ADA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1259,"fk":0.1261,"sk":0.128,"fk1d":0.1418,"sk1d":0.1699,"l1":0.1407,"l2":0.149,"l3":0.1624,"sl":0.2042,"d":11.78,"t":null},{"a":"DOGE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.04779,"fk":0.047804,"sk":0.048612,"fk1d":0.054011,"sk1d":0.066865,"l1":0.053826,"l2":0.057869,"l3":0.064509,"sl":0.086185,"d":12.63,"t":null},{"a":"AVAX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":5.755,"fk":5.7776,"sk":5.8661,"fk1d":6.3734,"sk1d":7.6072,"l1":6.3551,"l2":6.7016,"l3":7.2573,"sl":8.9747,"d":10.43,"t":null},{"a":"LINK","cls":"crypto","reg":"BEAR · SHORT ARMED","px":7.697,"fk":7.7112,"sk":7.7817,"fk1d":8.0973,"sk1d":9.7434,"l1":8.4647,"l2":8.957,"l3":9.7497,"sl":12.22,"d":9.97,"t":null},{"a":"DOT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.554,"fk":0.5549,"sk":0.5647,"fk1d":0.5978,"sk1d":0.7428,"l1":0.6369,"l2":0.6874,"l3":0.7707,"sl":1.0458,"d":14.96,"t":null},{"a":"UNI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":4.305,"fk":4.3248,"sk":4.368,"fk1d":4.6159,"sk1d":5.4929,"l1":4.8904,"l2":5.2845,"l3":5.9362,"sl":8.0943,"d":13.6,"t":null},{"a":"LTC","cls":"crypto","reg":"FLAT","px":41.63,"fk":41.75,"sk":42.36,"fk1d":41.66,"sk1d":50.07,"l1":38.3,"l2":35.76,"l3":32.25,"sl":24.49,"d":8.68,"t":null},{"a":"ATOM","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.902,"fk":0.9125,"sk":0.9323,"fk1d":1.0777,"sk1d":1.337,"l1":1.0046,"l2":1.0648,"l3":1.1621,"sl":1.4671,"d":11.37,"t":null},{"a":"NEAR","cls":"crypto","reg":"BEAR · SHORT ARMED","px":2.17,"fk":2.1957,"sk":2.2593,"fk1d":2.7247,"sk1d":3.3126,"l1":2.5108,"l2":2.7061,"l3":3.0278,"sl":4.0854,"d":15.71,"t":null},{"a":"APT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.3463,"fk":0.3475,"sk":0.3545,"fk1d":0.3817,"sk1d":0.4989,"l1":0.3938,"l2":0.4247,"l3":0.4755,"sl":0.6429,"d":13.72,"t":null},{"a":"ARB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.104,"fk":0.1045,"sk":0.107,"fk1d":0.1156,"sk1d":0.1291,"l1":0.1169,"l2":0.1242,"l3":0.1361,"sl":0.1735,"d":12.43,"t":null},{"a":"OP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0586,"fk":0.059358,"sk":0.06111,"fk1d":0.069833,"sk1d":0.088904,"l1":0.064918,"l2":0.069073,"l3":0.075809,"sl":0.097161,"d":10.78,"t":null},{"a":"SUI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.5638,"fk":0.5663,"sk":0.5781,"fk1d":0.651,"sk1d":0.7835,"l1":0.6306,"l2":0.6712,"l3":0.737,"sl":0.9457,"d":11.86,"t":null},{"a":"INJ","cls":"crypto","reg":"FLAT","px":4.906,"fk":4.8672,"sk":4.9283,"fk1d":5.9543,"sk1d":5.8552,"l1":5.5325,"l2":5.9969,"l3":6.7675,"sl":9.3419,"d":12.77,"t":null},{"a":"TIA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2326,"fk":0.2337,"sk":0.2382,"fk1d":0.2777,"sk1d":0.3447,"l1":0.2753,"l2":0.3025,"l3":0.3484,"sl":0.5078,"d":18.35,"t":null},{"a":"SEI","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.02961,"fk":0.029609,"sk":0.030139,"fk1d":0.034996,"sk1d":0.045275,"l1":0.033002,"l2":0.035087,"l3":0.038463,"sl":0.049143,"d":11.46,"t":null},{"a":"FET","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0786,"fk":0.078614,"sk":0.082503,"fk1d":0.086548,"sk1d":0.1298,"l1":0.088905,"l2":0.095907,"l3":0.1075,"sl":0.1455,"d":13.11,"t":null},{"a":"RENDER","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1.009,"fk":1.0187,"sk":1.0421,"fk1d":1.2348,"sk1d":1.4615,"l1":1.1425,"l2":1.223,"l3":1.3546,"sl":1.7788,"d":13.23,"t":null},{"a":"AAVE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":91.52,"fk":92.02,"sk":93.65,"fk1d":98.84,"sk1d":113.52,"l1":104.02,"l2":112.1,"l3":125.41,"sl":169.14,"d":13.66,"t":null},{"a":"FIL","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.4488,"fk":0.4428,"sk":0.4464,"fk1d":0.4477,"sk1d":0.5897,"l1":0.5068,"l2":0.5523,"l3":0.6283,"sl":0.8859,"d":12.93,"t":null},{"a":"ETC","cls":"crypto","reg":"BEAR · SHORT ARMED","px":4.79,"fk":4.7768,"sk":4.8439,"fk1d":5.199,"sk1d":6.6071,"l1":5.4756,"l2":5.8924,"l3":6.5778,"sl":8.8212,"d":14.31,"t":null},{"a":"BCH","cls":"crypto","reg":"BEAR · SHORT ARMED","px":175.5,"fk":174.75,"sk":177.9,"fk1d":201.19,"sk1d":232.75,"l1":201.23,"l2":217.45,"l3":244.25,"sl":333.0,"d":14.66,"t":null},{"a":"TRX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2784,"fk":0.2788,"sk":0.2797,"fk1d":0.2804,"sk1d":0.3087,"l1":0.2917,"l2":0.3004,"l3":0.3137,"sl":0.3524,"d":4.79,"t":null},{"a":"HBAR","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0453,"fk":0.045169,"sk":0.045838,"fk1d":0.053792,"sk1d":0.065859,"l1":0.052038,"l2":0.05629,"l3":0.063327,"sl":0.0867,"d":14.87,"t":null},{"a":"ALGO","cls":"crypto","reg":"FLAT","px":0.0985,"fk":0.09951,"sk":0.1025,"fk1d":0.099384,"sk1d":0.1016,"l1":0.085905,"l2":0.076562,"l3":0.064418,"sl":0.040643,"d":14.66,"t":null},{"a":"ICP","cls":"crypto","reg":"BEAR · SHORT ARMED","px":1.444,"fk":1.4288,"sk":1.4539,"fk1d":1.7268,"sk1d":2.2162,"l1":1.6494,"l2":1.7831,"l3":2.0041,"sl":2.737,"d":14.23,"t":null},{"a":"VET","cls":"crypto","reg":"FLAT","px":0.004405,"fk":0.004404,"sk":0.004458,"fk1d":0.004581,"sk1d":0.005669,"l1":0.004058,"l2":0.003776,"l3":0.00339,"sl":0.002541,"d":8.54,"t":null},{"a":"SAND","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.02777,"fk":0.027837,"sk":0.028419,"fk1d":0.033086,"sk1d":0.043599,"l1":0.031562,"l2":0.033878,"l3":0.037677,"sl":0.050018,"d":13.65,"t":null},{"a":"MANA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0469,"fk":0.046591,"sk":0.047248,"fk1d":0.05538,"sk1d":0.066061,"l1":0.051729,"l2":0.054602,"l3":0.059213,"sl":0.073505,"d":10.3,"t":null},{"a":"AXS","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.506,"fk":0.5098,"sk":0.5213,"fk1d":0.5984,"sk1d":0.7492,"l1":0.5715,"l2":0.611,"l3":0.6755,"sl":0.8826,"d":12.95,"t":null},{"a":"APE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0489,"fk":0.049348,"sk":0.050333,"fk1d":0.052292,"sk1d":0.076741,"l1":0.062173,"l2":0.07199,"l3":0.089696,"sl":0.1612,"d":27.14,"t":null},{"a":"CRV","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.129,"fk":0.1289,"sk":0.1312,"fk1d":0.1366,"sk1d":0.1717,"l1":0.1472,"l2":0.1592,"l3":0.1792,"sl":0.2455,"d":14.1,"t":null},{"a":"LDO","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.2063,"fk":0.206,"sk":0.2111,"fk1d":0.2194,"sk1d":0.27,"l1":0.2383,"l2":0.2587,"l3":0.2926,"sl":0.4065,"d":15.5,"t":null},{"a":"RUNE","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.436,"fk":0.4343,"sk":0.4421,"fk1d":0.5041,"sk1d":0.5627,"l1":0.5087,"l2":0.5552,"l3":0.6332,"sl":0.8991,"d":16.66,"t":null},{"a":"GALA","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.000892,"fk":0.00089826,"sk":0.00094034,"fk1d":0.001198,"sk1d":0.001749,"l1":0.001024,"l2":0.001108,"l3":0.001249,"sl":0.001717,"d":14.76,"t":null},{"a":"SHIB","cls":"crypto","reg":"BEAR · SHORT ARMED","px":3.13e-06,"fk":3.12e-06,"sk":3.19e-06,"fk1d":3.64e-06,"sk1d":4.29e-06,"l1":3.47e-06,"l2":3.69e-06,"l3":4.04e-06,"sl":5.17e-06,"d":10.73,"t":null},{"a":"PEPE","cls":"crypto","reg":"FLAT","px":3.91e-06,"fk":3.93e-06,"sk":4e-06,"fk1d":3.59e-06,"sk1d":3.62e-06,"l1":3.5e-06,"l2":3.22e-06,"l3":2.85e-06,"sl":2.05e-06,"d":11.72,"t":null},{"a":"WIF","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1074,"fk":0.1079,"sk":0.1108,"fk1d":0.1241,"sk1d":0.1665,"l1":0.1231,"l2":0.1319,"l3":0.1463,"sl":0.1928,"d":14.59,"t":null},{"a":"STX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1851,"fk":0.1857,"sk":0.189,"fk1d":0.2163,"sk1d":0.2571,"l1":0.2173,"l2":0.2389,"l3":0.2755,"sl":0.4028,"d":17.4,"t":null},{"a":"IMX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0695,"fk":0.069688,"sk":0.071348,"fk1d":0.078814,"sk1d":0.1026,"l1":0.07716,"l2":0.082141,"l3":0.09022,"sl":0.1159,"d":11.02,"t":null},{"a":"GRT","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.0138,"fk":0.013889,"sk":0.014197,"fk1d":0.016775,"sk1d":0.019069,"l1":0.015409,"l2":0.016386,"l3":0.017971,"sl":0.022986,"d":11.66,"t":null},{"a":"SNX","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.1151,"fk":0.1141,"sk":0.1138,"fk1d":0.136,"sk1d":0.1845,"l1":0.1263,"l2":0.1347,"l3":0.1484,"sl":0.1922,"d":9.74,"t":null},{"a":"CHZ","cls":"crypto","reg":"BEAR · SHORT ARMED","px":0.00642,"fk":0.006456,"sk":0.006579,"fk1d":0.007442,"sk1d":0.009817,"l1":0.007147,"l2":0.007622,"l3":0.008394,"sl":0.010855,"d":11.33,"t":null}]}};
+const SHADOW_LIVE = {"updated":"2026-12-20 11:29:59 CET","match":true,"tracks":[{"k":"1.0x","eq":0.93,"real":0,"unr":0.93,"dd":-0.0,"adv":0,"act":4,"cl":0},{"k":"0.50x","eq":0.93,"real":0,"unr":0.93,"dd":-0.0,"adv":0,"act":4,"cl":0},{"k":"0.25x","eq":0.93,"real":0,"unr":0.93,"dd":-0.0,"adv":0,"act":4,"cl":0}],"pos":[{"a":"AAPL","cls":"tradfi","side":"LONG","ed":"2026-12-15","reg":"UNKNOWN","adv":false,"st":"active","r":0.223,"r50":0.223,"r25":0.223},{"a":"V","cls":"tradfi","side":"LONG","ed":"2026-12-15","reg":"UNKNOWN","adv":false,"st":"active","r":0.232,"r50":0.232,"r25":0.232},{"a":"XLP","cls":"tradfi","side":"LONG","ed":"2026-12-15","reg":"UNKNOWN","adv":false,"st":"active","r":0.186,"r50":0.186,"r25":0.186},{"a":"XLRE","cls":"tradfi","side":"LONG","ed":"2026-12-16","reg":"UNKNOWN","adv":false,"st":"active","r":0.289,"r50":0.289,"r25":0.289}]};
+const SHORT_SHADOW_LIVE = {"updated":"2026-12-21 22:50:16 CET","live_mode":"LONG_SHADOW + SHORT_SHADOW","live_shorts_enabled":false,"kpis":{"open_count":15,"closed_count":8,"total_equity_r":53.747,"total_equity_pct":268.76,"realized_r":20.0,"unrealized_r":33.747,"win_rate_pct":87.5,"avg_rr":3.0,"max_dd_r":-0.5},"open_positions":[{"asset":"APT","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-19","entry_px":0.3873,"current_px":0.3449,"pnl_pct":10.95,"pnl_r":2.19,"status":"Shadow Active"},{"asset":"ARB","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-20","entry_px":0.1175,"current_px":0.1031,"pnl_pct":12.26,"pnl_r":2.451,"status":"Shadow Active"},{"asset":"OP","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-17","entry_px":0.067581,"current_px":0.0585,"pnl_pct":13.44,"pnl_r":2.687,"status":"Shadow Active"},{"asset":"ARB","cls":"crypto","tf":"1D","side":"SHORT","fill_date":"2026-12-20","entry_px":0.1148,"current_px":0.1031,"pnl_pct":10.19,"pnl_r":2.038,"status":"Shadow Active"},{"asset":"FIL","cls":"crypto","tf":"1D","side":"SHORT","fill_date":"2026-12-17","entry_px":0.4724,"current_px":0.4475,"pnl_pct":5.27,"pnl_r":1.054,"status":"Shadow Active"},{"asset":"ITB","cls":"tradfi","tf":"1D","side":"SHORT","fill_date":"2026-12-14","entry_px":91.92,"current_px":83.29,"pnl_pct":9.39,"pnl_r":1.878,"status":"Shadow Active"},{"asset":"LDO","cls":"crypto","tf":"1D","side":"SHORT","fill_date":"2026-12-19","entry_px":0.226,"current_px":0.206,"pnl_pct":8.85,"pnl_r":1.77,"status":"Shadow Active"},{"asset":"APT","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-19","entry_px":0.3875,"current_px":0.3449,"pnl_pct":10.99,"pnl_r":2.199,"status":"Shadow Active"},{"asset":"ARB","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-20","entry_px":0.1161,"current_px":0.1031,"pnl_pct":11.2,"pnl_r":2.239,"status":"Shadow Active"},{"asset":"OP","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-17","entry_px":0.067527,"current_px":0.0585,"pnl_pct":13.37,"pnl_r":2.674,"status":"Shadow Active"},{"asset":"VET","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-20","entry_px":0.005101,"current_px":0.004408,"pnl_pct":13.59,"pnl_r":2.717,"status":"Shadow Active"},{"asset":"APT","cls":"crypto","tf":"4H","side":"SHORT","fill_date":"2026-12-19","entry_px":0.3883,"current_px":0.3449,"pnl_pct":11.18,"pnl_r":2.235,"status":"Shadow Active"},{"asset":"ARB","cls":"crypto","tf":"4H","side":"SHORT","fill_date":"2026-12-20","entry_px":0.1161,"current_px":0.1031,"pnl_pct":11.2,"pnl_r":2.239,"status":"Shadow Active"},{"asset":"OP","cls":"crypto","tf":"4H","side":"SHORT","fill_date":"2026-12-17","entry_px":0.067472,"current_px":0.0585,"pnl_pct":13.3,"pnl_r":2.659,"status":"Shadow Active"},{"asset":"VET","cls":"crypto","tf":"4H","side":"SHORT","fill_date":"2026-12-20","entry_px":0.005101,"current_px":0.004408,"pnl_pct":13.59,"pnl_r":2.717,"status":"Shadow Active"}],"closed_positions":[{"asset":"VET","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-20","close_date":"2026-12-21","entry_px":0.005139,"exit_px":0.004368,"pnl_pct":15.0,"pnl_r":3.001,"exit_reason":"Target"},{"asset":"VET","cls":"crypto","tf":"1D","side":"SHORT","fill_date":"2026-12-19","close_date":"2026-12-20","entry_px":0.004514,"exit_px":0.00474,"pnl_pct":-5.01,"pnl_r":-1.001,"exit_reason":"Exit"},{"asset":"GALA","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-17","close_date":"2026-12-18","entry_px":0.001146,"exit_px":0.0009741,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"},{"asset":"GALA","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-17","close_date":"2026-12-18","entry_px":0.001148,"exit_px":0.0009758,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"},{"asset":"IMX","cls":"crypto","tf":"1D","side":"SHORT","fill_date":"2026-12-16","close_date":"2026-12-16","entry_px":0.084593,"exit_px":0.071904,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"},{"asset":"IMX","cls":"crypto","tf":"4H","side":"SHORT","fill_date":"2026-12-16","close_date":"2026-12-16","entry_px":0.085608,"exit_px":0.072767,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"},{"asset":"IMX","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-16","close_date":"2026-12-16","entry_px":0.085548,"exit_px":0.072716,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"},{"asset":"IMX","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-16","close_date":"2026-12-16","entry_px":0.085548,"exit_px":0.072716,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"}]};
+const PUBLIC_DUAL_POS = {"updated":"2026-12-21 22:50:16 CET","live_mode":"LONG_SHADOW + SHORT_SHADOW","live_shorts_enabled":false,"kpis":{"open_count":19,"closed_count":8,"total_equity_r":54.931,"total_equity_pct":276.56,"realized_r":20.0,"unrealized_r":34.931,"win_rate_pct":87.5,"avg_rr":3.0,"max_dd_r":-0.382,"max_dd_peak_ts":"2026-12-21 01:35:25 CET","max_dd_trough_ts":"2026-12-21 19:12:02 CET"},"open_positions":[{"asset":"APT","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-19","entry_px":0.3873,"current_px":0.3449,"pnl_pct":10.95,"pnl_r":2.19,"status":"Shadow Active"},{"asset":"ARB","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-20","entry_px":0.1175,"current_px":0.1031,"pnl_pct":12.26,"pnl_r":2.451,"status":"Shadow Active"},{"asset":"OP","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-17","entry_px":0.067581,"current_px":0.0585,"pnl_pct":13.44,"pnl_r":2.687,"status":"Shadow Active"},{"asset":"AAPL","cls":"tradfi","tf":"1D","side":"LONG","fill_date":"2026-12-15","entry_px":329.12,"current_px":342.01,"pnl_pct":3.92,"pnl_r":0.529,"status":"Shadow Active"},{"asset":"ARB","cls":"crypto","tf":"1D","side":"SHORT","fill_date":"2026-12-20","entry_px":0.1148,"current_px":0.1031,"pnl_pct":10.19,"pnl_r":2.038,"status":"Shadow Active"},{"asset":"FIL","cls":"crypto","tf":"1D","side":"SHORT","fill_date":"2026-12-17","entry_px":0.4724,"current_px":0.4475,"pnl_pct":5.27,"pnl_r":1.054,"status":"Shadow Active"},{"asset":"ITB","cls":"tradfi","tf":"1D","side":"SHORT","fill_date":"2026-12-14","entry_px":91.92,"current_px":83.29,"pnl_pct":9.39,"pnl_r":1.878,"status":"Shadow Active"},{"asset":"LDO","cls":"crypto","tf":"1D","side":"SHORT","fill_date":"2026-12-19","entry_px":0.226,"current_px":0.206,"pnl_pct":8.85,"pnl_r":1.77,"status":"Shadow Active"},{"asset":"V","cls":"tradfi","tf":"1D","side":"LONG","fill_date":"2026-12-15","entry_px":418.22,"current_px":432.7,"pnl_pct":3.46,"pnl_r":0.534,"status":"Shadow Active"},{"asset":"XLP","cls":"tradfi","tf":"1D","side":"LONG","fill_date":"2026-12-15","entry_px":87.88,"current_px":87.26,"pnl_pct":-0.71,"pnl_r":-0.146,"status":"Shadow Active"},{"asset":"XLRE","cls":"tradfi","tf":"1D","side":"LONG","fill_date":"2026-12-16","entry_px":43.45,"current_px":43.94,"pnl_pct":1.13,"pnl_r":0.267,"status":"Shadow Active"},{"asset":"APT","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-19","entry_px":0.3875,"current_px":0.3449,"pnl_pct":10.99,"pnl_r":2.199,"status":"Shadow Active"},{"asset":"ARB","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-20","entry_px":0.1161,"current_px":0.1031,"pnl_pct":11.2,"pnl_r":2.239,"status":"Shadow Active"},{"asset":"OP","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-17","entry_px":0.067527,"current_px":0.0585,"pnl_pct":13.37,"pnl_r":2.674,"status":"Shadow Active"},{"asset":"VET","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-20","entry_px":0.005101,"current_px":0.004408,"pnl_pct":13.59,"pnl_r":2.717,"status":"Shadow Active"},{"asset":"APT","cls":"crypto","tf":"4H","side":"SHORT","fill_date":"2026-12-19","entry_px":0.3883,"current_px":0.3449,"pnl_pct":11.18,"pnl_r":2.235,"status":"Shadow Active"},{"asset":"ARB","cls":"crypto","tf":"4H","side":"SHORT","fill_date":"2026-12-20","entry_px":0.1161,"current_px":0.1031,"pnl_pct":11.2,"pnl_r":2.239,"status":"Shadow Active"},{"asset":"OP","cls":"crypto","tf":"4H","side":"SHORT","fill_date":"2026-12-17","entry_px":0.067472,"current_px":0.0585,"pnl_pct":13.3,"pnl_r":2.659,"status":"Shadow Active"},{"asset":"VET","cls":"crypto","tf":"4H","side":"SHORT","fill_date":"2026-12-20","entry_px":0.005101,"current_px":0.004408,"pnl_pct":13.59,"pnl_r":2.717,"status":"Shadow Active"}],"closed_positions":[{"asset":"VET","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-20","close_date":"2026-12-21","entry_px":0.005139,"exit_px":0.004368,"pnl_pct":15.0,"pnl_r":3.001,"exit_reason":"Target"},{"asset":"VET","cls":"crypto","tf":"1D","side":"SHORT","fill_date":"2026-12-19","close_date":"2026-12-20","entry_px":0.004514,"exit_px":0.00474,"pnl_pct":-5.01,"pnl_r":-1.001,"exit_reason":"Exit"},{"asset":"GALA","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-17","close_date":"2026-12-18","entry_px":0.001146,"exit_px":0.0009741,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"},{"asset":"GALA","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-17","close_date":"2026-12-18","entry_px":0.001148,"exit_px":0.0009758,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"},{"asset":"IMX","cls":"crypto","tf":"1D","side":"SHORT","fill_date":"2026-12-16","close_date":"2026-12-16","entry_px":0.084593,"exit_px":0.071904,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"},{"asset":"IMX","cls":"crypto","tf":"4H","side":"SHORT","fill_date":"2026-12-16","close_date":"2026-12-16","entry_px":0.085608,"exit_px":0.072767,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"},{"asset":"IMX","cls":"crypto","tf":"1H","side":"SHORT","fill_date":"2026-12-16","close_date":"2026-12-16","entry_px":0.085548,"exit_px":0.072716,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"},{"asset":"IMX","cls":"crypto","tf":"15m","side":"SHORT","fill_date":"2026-12-16","close_date":"2026-12-16","entry_px":0.085548,"exit_px":0.072716,"pnl_pct":15.0,"pnl_r":3.0,"exit_reason":"Target"}],"equity_curve":[{"ts":"2026-12-18 23:14:32 CET","equity_r":2.799},{"ts":"2026-12-19 00:24:51 CET","equity_r":2.828},{"ts":"2026-12-19 01:07:02 CET","equity_r":2.797},{"ts":"2026-12-19 01:16:34 CET","equity_r":2.809},{"ts":"2026-12-19 02:17:10 CET","equity_r":2.703},{"ts":"2026-12-19 03:15:49 CET","equity_r":2.562},{"ts":"2026-12-19 04:16:49 CET","equity_r":2.593},{"ts":"2026-12-19 05:21:40 CET","equity_r":2.518},{"ts":"2026-12-19 06:21:52 CET","equity_r":2.528},{"ts":"2026-12-19 07:17:45 CET","equity_r":2.555},{"ts":"2026-12-19 08:15:24 CET","equity_r":2.471},{"ts":"2026-12-19 09:18:45 CET","equity_r":2.508},{"ts":"2026-12-19 10:20:12 CET","equity_r":2.549},{"ts":"2026-12-19 11:22:17 CET","equity_r":2.576},{"ts":"2026-12-19 12:16:22 CET","equity_r":2.626},{"ts":"2026-12-19 13:17:32 CET","equity_r":2.657},{"ts":"2026-12-19 14:16:12 CET","equity_r":2.652},{"ts":"2026-12-19 16:40:53 CET","equity_r":2.652},{"ts":"2026-12-19 17:09:43 CET","equity_r":2.652},{"ts":"2026-12-19 19:30:45 CET","equity_r":2.652},{"ts":"2026-12-19 19:32:52 CET","equity_r":2.652},{"ts":"2026-12-19 19:44:42 CET","equity_r":2.707},{"ts":"2026-12-19 20:46:28 CET","equity_r":2.712},{"ts":"2026-12-19 22:44:11 CET","equity_r":2.659},{"ts":"2026-12-19 22:57:07 CET","equity_r":2.634},{"ts":"2026-12-19 23:20:36 CET","equity_r":2.55},{"ts":"2026-12-19 23:43:07 CET","equity_r":2.545},{"ts":"2026-12-19 23:58:23 CET","equity_r":2.52},{"ts":"2026-12-20 05:47:23 CET","equity_r":2.716},{"ts":"2026-12-20 09:31:40 CET","equity_r":3.584},{"ts":"2026-12-20 09:41:03 CET","equity_r":3.593},{"ts":"2026-12-20 09:52:55 CET","equity_r":3.602},{"ts":"2026-12-20 10:03:18 CET","equity_r":3.531},{"ts":"2026-12-20 10:12:43 CET","equity_r":3.546},{"ts":"2026-12-20 10:18:07 CET","equity_r":3.504},{"ts":"2026-12-20 10:23:33 CET","equity_r":3.438},{"ts":"2026-12-20 10:32:16 CET","equity_r":3.514},{"ts":"2026-12-20 10:35:34 CET","equity_r":3.487},{"ts":"2026-12-20 10:45:40 CET","equity_r":3.454},{"ts":"2026-12-20 11:29:59 CET","equity_r":3.594},{"ts":"2026-12-20 12:28:36 CET","equity_r":4.018},{"ts":"2026-12-20 13:11:38 CET","equity_r":4.388},{"ts":"2026-12-20 15:04:23 CET","equity_r":4.122},{"ts":"2026-12-20 15:09:13 CET","equity_r":4.068},{"ts":"2026-12-20 15:35:41 CET","equity_r":4.157},{"ts":"2026-12-20 18:59:00 CET","equity_r":4.439},{"ts":"2026-12-20 21:17:58 CET","equity_r":4.591},{"ts":"2026-12-20 23:00:32 CET","equity_r":5.231},{"ts":"2026-12-21 00:49:55 CET","equity_r":5.963},{"ts":"2026-12-21 01:35:25 CET","equity_r":6.518},{"ts":"2026-12-21 07:13:17 CET","equity_r":6.518},{"ts":"2026-12-21 10:41:30 CET","equity_r":6.518},{"ts":"2026-12-21 14:58:21 CET","equity_r":6.518},{"ts":"2026-12-21 18:54:52 CET","equity_r":6.178},{"ts":"2026-12-21 19:12:02 CET","equity_r":6.136},{"ts":"2026-12-21 22:50:16 CET","equity_r":6.234}],"equity_curve_rebases":[{"ts":"2026-12-21 01:35:25 CET","book":"SHORT_SHADOW","removed_jump_r":2.941,"reason":"probable_retroactive_rr_revaluation"},{"ts":"2026-12-21 07:13:17 CET","book":"SHORT_SHADOW","removed_jump_r":32.633,"reason":"probable_retroactive_rr_revaluation"},{"ts":"2026-12-21 10:41:30 CET","book":"SHORT_SHADOW","removed_jump_r":6.281,"reason":"probable_retroactive_rr_revaluation"},{"ts":"2026-12-21 14:58:21 CET","book":"SHORT_SHADOW","removed_jump_r":3.946,"reason":"probable_retroactive_rr_revaluation"},{"ts":"2026-12-21 18:54:52 CET","book":"SHORT_SHADOW","removed_jump_r":2.896,"reason":"probable_retroactive_rr_revaluation"}]};
+const PUBLIC_CYCLE = {"updated":"2026-12-21 23:37 CET","universe":{"tradfi":61,"crypto":15,"total":76},"assets":[{"a":"DBA","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":25.78,"d":18.71,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"GLD","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":331.29,"d":2.85,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"HYG","cls":"tradfi","tf":"1W","reg":"FLAT / BEAR","px":76.16,"d":1.56,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-12-14"},{"a":"IEF","cls":"tradfi","tf":"1W","reg":"FLAT / BEAR","px":90.72,"d":-0.66,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-12-14"},{"a":"SLV","cls":"tradfi","tf":"1W","reg":"FLAT / BEAR","px":37.9,"d":-17.64,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-12-14"},{"a":"TLT","cls":"tradfi","tf":"1W","reg":"FLAT / BEAR","px":79.98,"d":-12.11,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-12-14"},{"a":"UNG","cls":"tradfi","tf":"1W","reg":"FLAT / BEAR","px":10.17,"d":-58.32,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-12-14"},{"a":"USO","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":137.94,"d":51.89,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"AAPL","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":342.01,"d":41.87,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"AMZN","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":269.62,"d":44.13,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"ASML","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":1408.56,"d":21.63,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"AVGO","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":399.79,"d":54.27,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"CAT","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":581.44,"d":-4.88,"zone":"Zone 1","status":"In Accumulation Zone (Zone 1)","bar":"2026-12-14"},{"a":"COST","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":1030.56,"d":24.55,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"ISRG","cls":"tradfi","tf":"1W","reg":"FLAT / BEAR","px":429.9,"d":4.66,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-12-14"},{"a":"JPM","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":305.93,"d":17.2,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"LLY","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":1314.47,"d":52.71,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"MSFT","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":458.76,"d":9.32,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"NFLX","cls":"tradfi","tf":"1M","reg":"BULL · ARMED","px":63.07,"d":3.91,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-01"},{"a":"NVDA","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":141.44,"d":1.75,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"V","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":432.7,"d":36.57,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XOM","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":155.9,"d":26.06,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"DIA","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":497.38,"d":15.12,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"EEM","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":57.54,"d":13.28,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"EFA","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":98.63,"d":19.11,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"EWG","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":39.96,"d":18.64,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"EWJ","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":89.44,"d":26.15,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"EWT","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":79.14,"d":7.56,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"EWU","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":45.32,"d":17.2,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"EWY","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":127.41,"d":9.61,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"EWZ","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":30.13,"d":-1.43,"zone":"Zone 1","status":"In Accumulation Zone (Zone 1)","bar":"2026-12-14"},{"a":"FXI","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":30.89,"d":-4.85,"zone":"Zone 1","status":"In Accumulation Zone (Zone 1)","bar":"2026-12-14"},{"a":"INDA","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":52.64,"d":10.87,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"IWM","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":267.59,"d":16.16,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"QQQ","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":677.99,"d":26.49,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"SPY","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":731.48,"d":20.97,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"COPX","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":60.88,"d":2.63,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"GDX","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":76.47,"d":28.79,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"IBB","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":220.98,"d":37.55,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"IGV","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":104.61,"d":23.46,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"ITA","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":74.67,"d":24.0,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"ITB","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":83.29,"d":-7.03,"zone":"Zone 2","status":"In Accumulation Zone (Zone 2)","bar":"2026-12-14"},{"a":"JETS","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":28.0,"d":18.53,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"KRE","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":60.7,"d":5.11,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"SMH","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":465.93,"d":14.33,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"TAN","cls":"tradfi","tf":"1W","reg":"FLAT / BEAR","px":38.69,"d":-15.86,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-12-14"},{"a":"URA","cls":"tradfi","tf":"1W","reg":"FLAT / BEAR","px":30.26,"d":-14.52,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-12-14"},{"a":"XBI","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":158.12,"d":36.73,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XOP","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":160.49,"d":17.88,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XRT","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":84.45,"d":16.48,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XLB","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":48.85,"d":16.27,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XLC","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":115.23,"d":22.69,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XLE","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":60.55,"d":28.13,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XLF","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":54.95,"d":17.65,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XLI","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":166.75,"d":19.57,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XLK","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":168.59,"d":23.53,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XLP","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":87.26,"d":16.62,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XLRE","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":43.94,"d":9.92,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XLU","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":42.84,"d":15.35,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XLV","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":178.06,"d":23.02,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"XLY","cls":"tradfi","tf":"1W","reg":"BULL · ARMED","px":117.54,"d":20.34,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-12-14"},{"a":"BTC","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":45069.46,"d":1.98,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"ETH","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":1487.2,"d":3.66,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"BNB","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":441.2,"d":30.98,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"SOL","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":57.96,"d":51.56,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"XRP","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":0.7555,"d":-15.8,"zone":"Zone 2","status":"In Accumulation Zone (Zone 2)","bar":"2026-11-01"},{"a":"ADA","cls":"crypto","tf":"1M","reg":"FLAT / BEAR","px":0.1262,"d":-70.8,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-11-01"},{"a":"DOGE","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":0.04784,"d":-37.6,"zone":"Zone 3","status":"In Accumulation Zone (Zone 3)","bar":"2026-11-01"},{"a":"AVAX","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":5.762,"d":-5.2,"zone":"Zone 1","status":"In Accumulation Zone (Zone 1)","bar":"2026-11-01"},{"a":"LINK","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":7.706,"d":23.63,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"UNI","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":4.311,"d":25.62,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"LTC","cls":"crypto","tf":"1M","reg":"FLAT / BEAR","px":41.67,"d":-64.81,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-11-01"},{"a":"SUI","cls":"crypto","tf":"1M","reg":"FLAT / BEAR","px":0.5647,"d":-32.51,"zone":null,"status":"Flat / Bear · No Entry","bar":"2026-11-01"},{"a":"AAVE","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":91.67,"d":61.06,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"},{"a":"BCH","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":175.8,"d":-3.17,"zone":"Zone 1","status":"In Accumulation Zone (Zone 1)","bar":"2026-11-01"},{"a":"TRX","cls":"crypto","tf":"1M","reg":"BULL · ARMED","px":0.2784,"d":94.88,"zone":null,"status":"Bull · Waiting for Pullback","bar":"2026-11-01"}],"events":[]};
+const PUBLIC_CYCLE_POS = {"updated":"2026-12-21 22:50 CET","kpis":{"open_count":18,"closed_count":0,"total_equity_pct":2.93,"unrealized_pct":2.93,"realized_pct":0.0,"avg_open_pnl_pct":2.93,"win_rate_pct":null,"avg_rr":null,"max_dd_pct":-24.41},"open_positions":[{"asset":"GLD","cls":"tradfi","tf":"1W","side":"LONG","fill_date":"2026-11-20","entry_px":322.78,"current_px":331.29,"pnl_pct":2.64,"status":"Active"},{"asset":"CAT","cls":"tradfi","tf":"1W","side":"LONG","fill_date":"2026-10-29","entry_px":581.47,"current_px":581.44,"pnl_pct":-0.01,"status":"Active"},{"asset":"MSFT","cls":"tradfi","tf":"1W","side":"LONG","fill_date":"2026-12-16","entry_px":419.65,"current_px":458.76,"pnl_pct":9.32,"status":"Active"},{"asset":"NFLX","cls":"tradfi","tf":"1M","side":"LONG","fill_date":"2026-11-16","entry_px":60.89,"current_px":63.07,"pnl_pct":3.58,"status":"Active"},{"asset":"NVDA","cls":"tradfi","tf":"1W","side":"LONG","fill_date":"2026-11-20","entry_px":132.3,"current_px":141.44,"pnl_pct":6.91,"status":"Active"},{"asset":"EWT","cls":"tradfi","tf":"1W","side":"LONG","fill_date":"2026-12-15","entry_px":71.9,"current_px":79.14,"pnl_pct":10.07,"status":"Active"},{"asset":"EWZ","cls":"tradfi","tf":"1W","side":"LONG","fill_date":"2026-11-18","entry_px":29.8,"current_px":30.13,"pnl_pct":1.11,"status":"Active"},{"asset":"FXI","cls":"tradfi","tf":"1W","side":"LONG","fill_date":"2026-11-18","entry_px":31.57,"current_px":30.89,"pnl_pct":-2.15,"status":"Active"},{"asset":"COPX","cls":"tradfi","tf":"1W","side":"LONG","fill_date":"2026-11-19","entry_px":57.91,"current_px":60.88,"pnl_pct":5.13,"status":"Active"},{"asset":"ITB","cls":"tradfi","tf":"1W","side":"LONG","fill_date":"2026-12-14","entry_px":87.28,"current_px":83.29,"pnl_pct":-4.57,"status":"Active"},{"asset":"SMH","cls":"tradfi","tf":"1W","side":"LONG","fill_date":"2026-11-20","entry_px":407.64,"current_px":465.93,"pnl_pct":14.3,"status":"Active"},{"asset":"BTC","cls":"crypto","tf":"1M","side":"LONG","fill_date":"2026-12-04","entry_px":44194.15,"current_px":44880.01,"pnl_pct":1.55,"status":"Active"},{"asset":"ETH","cls":"crypto","tf":"1M","side":"LONG","fill_date":"2026-12-04","entry_px":1434.72,"current_px":1477.05,"pnl_pct":2.95,"status":"Active"},{"asset":"XRP","cls":"crypto","tf":"1M","side":"LONG","fill_date":"2026-11-14","entry_px":0.7856,"current_px":0.7519,"pnl_pct":-4.29,"status":"Active"},{"asset":"DOGE","cls":"crypto","tf":"1M","side":"LONG","fill_date":"2026-06-05","entry_px":0.061716,"current_px":0.04766,"pnl_pct":-22.78,"status":"Active"},{"asset":"AVAX","cls":"crypto","tf":"1M","side":"LONG","fill_date":"2026-06-19","entry_px":5.69,"current_px":5.728,"pnl_pct":0.67,"status":"Active"},{"asset":"UNI","cls":"crypto","tf":"1M","side":"LONG","fill_date":"2026-12-04","entry_px":3.4317,"current_px":4.281,"pnl_pct":24.75,"status":"Active"},{"asset":"BCH","cls":"crypto","tf":"1M","side":"LONG","fill_date":"2026-06-24","entry_px":168.92,"current_px":174.8,"pnl_pct":3.48,"status":"Active"}],"closed_positions":[],"equity_curve":[{"ts":"2026-06-05","equity_pct":0.22},{"ts":"2026-06-06","equity_pct":0.28},{"ts":"2026-06-07","equity_pct":0.82},{"ts":"2026-06-08","equity_pct":0.83},{"ts":"2026-06-09","equity_pct":0.64},{"ts":"2026-06-10","equity_pct":0.4},{"ts":"2026-06-11","equity_pct":0.8},{"ts":"2026-06-12","equity_pct":0.78},{"ts":"2026-06-13","equity_pct":1.02},{"ts":"2026-06-14","equity_pct":1.15},{"ts":"2026-06-15","equity_pct":1.06},{"ts":"2026-06-16","equity_pct":0.93},{"ts":"2026-06-17","equity_pct":0.78},{"ts":"2026-06-18","equity_pct":0.48},{"ts":"2026-06-19","equity_pct":0.04},{"ts":"2026-06-20","equity_pct":0.61},{"ts":"2026-06-21","equity_pct":0.22},{"ts":"2026-06-22","equity_pct":0.46},{"ts":"2026-06-23","equity_pct":0.4},{"ts":"2026-06-24","equity_pct":0.44},{"ts":"2026-06-25","equity_pct":0.1},{"ts":"2026-06-26","equity_pct":1.09},{"ts":"2026-06-27","equity_pct":0.5},{"ts":"2026-06-28","equity_pct":0.11},{"ts":"2026-06-29","equity_pct":1.08},{"ts":"2026-06-30","equity_pct":0.61},{"ts":"2026-07-01","equity_pct":1.39},{"ts":"2026-07-02","equity_pct":2.42},{"ts":"2026-07-03","equity_pct":3.58},{"ts":"2026-07-04","equity_pct":3.99},{"ts":"2026-07-05","equity_pct":4.4},{"ts":"2026-07-06","equity_pct":4.13},{"ts":"2026-07-07","equity_pct":3.28},{"ts":"2026-07-08","equity_pct":2.5},{"ts":"2026-07-09","equity_pct":3.02},{"ts":"2026-07-10","equity_pct":3.68},{"ts":"2026-07-11","equity_pct":3.19},{"ts":"2026-07-12","equity_pct":2.69},{"ts":"2026-07-13","equity_pct":2.46},{"ts":"2026-07-14","equity_pct":3.21},{"ts":"2026-07-15","equity_pct":2.4},{"ts":"2026-07-16","equity_pct":1.81},{"ts":"2026-07-17","equity_pct":1.84},{"ts":"2026-07-18","equity_pct":1.84},{"ts":"2026-07-19","equity_pct":1.38},{"ts":"2026-07-20","equity_pct":1.79},{"ts":"2026-07-21","equity_pct":2.14},{"ts":"2026-07-22","equity_pct":1.97},{"ts":"2026-07-23","equity_pct":0.46},{"ts":"2026-07-24","equity_pct":1.2},{"ts":"2026-07-25","equity_pct":2.19},{"ts":"2026-07-26","equity_pct":2.76},{"ts":"2026-07-27","equity_pct":1.52},{"ts":"2026-07-28","equity_pct":2.0},{"ts":"2026-07-29","equity_pct":1.51},{"ts":"2026-07-30","equity_pct":1.88},{"ts":"2026-07-31","equity_pct":1.28},{"ts":"2026-08-01","equity_pct":0.8},{"ts":"2026-08-02","equity_pct":1.87},{"ts":"2026-08-03","equity_pct":1.85},{"ts":"2026-08-04","equity_pct":2.02},{"ts":"2026-08-05","equity_pct":2.04},{"ts":"2026-08-06","equity_pct":1.45},{"ts":"2026-08-07","equity_pct":1.63},{"ts":"2026-08-08","equity_pct":1.89},{"ts":"2026-08-09","equity_pct":1.57},{"ts":"2026-08-10","equity_pct":1.56},{"ts":"2026-08-11","equity_pct":1.7},{"ts":"2026-08-12","equity_pct":1.35},{"ts":"2026-08-13","equity_pct":1.29},{"ts":"2026-08-14","equity_pct":1.21},{"ts":"2026-08-15","equity_pct":0.85},{"ts":"2026-08-16","equity_pct":0.86},{"ts":"2026-08-17","equity_pct":1.09},{"ts":"2026-08-18","equity_pct":0.94},{"ts":"2026-08-19","equity_pct":2.83},{"ts":"2026-08-20","equity_pct":4.94},{"ts":"2026-08-21","equity_pct":10.91},{"ts":"2026-08-22","equity_pct":9.74},{"ts":"2026-08-23","equity_pct":10.01},{"ts":"2026-08-24","equity_pct":9.28},{"ts":"2026-08-25","equity_pct":8.05},{"ts":"2026-08-26","equity_pct":8.67},{"ts":"2026-08-27","equity_pct":9.05},{"ts":"2026-08-28","equity_pct":6.98},{"ts":"2026-08-29","equity_pct":6.97},{"ts":"2026-08-30","equity_pct":5.97},{"ts":"2026-08-31","equity_pct":6.49},{"ts":"2026-09-01","equity_pct":6.24},{"ts":"2026-09-02","equity_pct":6.13},{"ts":"2026-09-03","equity_pct":8.14},{"ts":"2026-09-04","equity_pct":7.05},{"ts":"2026-09-05","equity_pct":8.48},{"ts":"2026-09-06","equity_pct":9.43},{"ts":"2026-09-07","equity_pct":9.54},{"ts":"2026-09-08","equity_pct":9.32},{"ts":"2026-09-09","equity_pct":8.11},{"ts":"2026-09-10","equity_pct":5.52},{"ts":"2026-09-11","equity_pct":6.01},{"ts":"2026-09-12","equity_pct":5.88},{"ts":"2026-09-13","equity_pct":5.07},{"ts":"2026-09-14","equity_pct":5.82},{"ts":"2026-09-15","equity_pct":4.5},{"ts":"2026-09-16","equity_pct":5.19},{"ts":"2026-09-17","equity_pct":6.22},{"ts":"2026-09-18","equity_pct":9.13},{"ts":"2026-09-19","equity_pct":12.2},{"ts":"2026-09-20","equity_pct":14.01},{"ts":"2026-09-21","equity_pct":16.37},{"ts":"2026-09-22","equity_pct":20.85},{"ts":"2026-09-23","equity_pct":17.69},{"ts":"2026-09-24","equity_pct":18.09},{"ts":"2026-09-25","equity_pct":19.48},{"ts":"2026-09-26","equity_pct":19.09},{"ts":"2026-09-27","equity_pct":19.01},{"ts":"2026-09-28","equity_pct":16.94},{"ts":"2026-09-29","equity_pct":18.11},{"ts":"2026-09-30","equity_pct":17.31},{"ts":"2026-10-01","equity_pct":17.54},{"ts":"2026-10-02","equity_pct":17.16},{"ts":"2026-10-03","equity_pct":18.12},{"ts":"2026-10-04","equity_pct":18.46},{"ts":"2026-10-05","equity_pct":18.32},{"ts":"2026-10-06","equity_pct":18.59},{"ts":"2026-10-07","equity_pct":16.55},{"ts":"2026-10-08","equity_pct":12.57},{"ts":"2026-10-09","equity_pct":13.46},{"ts":"2026-10-10","equity_pct":13.75},{"ts":"2026-10-11","equity_pct":15.24},{"ts":"2026-10-12","equity_pct":12.13},{"ts":"2026-10-13","equity_pct":13.03},{"ts":"2026-10-14","equity_pct":12.04},{"ts":"2026-10-15","equity_pct":12.51},{"ts":"2026-10-16","equity_pct":12.3},{"ts":"2026-10-17","equity_pct":11.68},{"ts":"2026-10-18","equity_pct":11.74},{"ts":"2026-10-19","equity_pct":11.76},{"ts":"2026-10-20","equity_pct":12.43},{"ts":"2026-10-21","equity_pct":12.44},{"ts":"2026-10-22","equity_pct":10.54},{"ts":"2026-10-23","equity_pct":10.82},{"ts":"2026-10-24","equity_pct":10.32},{"ts":"2026-10-25","equity_pct":10.17},{"ts":"2026-10-26","equity_pct":10.49},{"ts":"2026-10-27","equity_pct":11.46},{"ts":"2026-10-28","equity_pct":11.25},{"ts":"2026-10-29","equity_pct":8.84},{"ts":"2026-10-30","equity_pct":10.09},{"ts":"2026-10-31","equity_pct":9.61},{"ts":"2026-11-01","equity_pct":9.74},{"ts":"2026-11-02","equity_pct":8.49},{"ts":"2026-11-03","equity_pct":8.89},{"ts":"2026-11-04","equity_pct":9.63},{"ts":"2026-11-05","equity_pct":7.05},{"ts":"2026-11-06","equity_pct":7.11},{"ts":"2026-11-07","equity_pct":6.04},{"ts":"2026-11-08","equity_pct":4.61},{"ts":"2026-11-09","equity_pct":6.58},{"ts":"2026-11-10","equity_pct":5.19},{"ts":"2026-11-11","equity_pct":5.49},{"ts":"2026-11-12","equity_pct":5.0},{"ts":"2026-11-13","equity_pct":4.23},{"ts":"2026-11-14","equity_pct":0.5},{"ts":"2026-11-15","equity_pct":2.35},{"ts":"2026-11-16","equity_pct":1.07},{"ts":"2026-11-17","equity_pct":1.88},{"ts":"2026-11-18","equity_pct":0.48},{"ts":"2026-11-19","equity_pct":-0.86},{"ts":"2026-11-20","equity_pct":-3.56},{"ts":"2026-11-21","equity_pct":-2.94},{"ts":"2026-11-22","equity_pct":-2.82},{"ts":"2026-11-23","equity_pct":3.14},{"ts":"2026-11-24","equity_pct":0.56},{"ts":"2026-11-25","equity_pct":1.52},{"ts":"2026-11-26","equity_pct":1.77},{"ts":"2026-11-27","equity_pct":4.35},{"ts":"2026-11-28","equity_pct":4.14},{"ts":"2026-11-29","equity_pct":4.08},{"ts":"2026-11-30","equity_pct":5.36},{"ts":"2026-12-01","equity_pct":5.88},{"ts":"2026-12-02","equity_pct":4.82},{"ts":"2026-12-03","equity_pct":3.69},{"ts":"2026-12-04","equity_pct":-0.02},{"ts":"2026-12-05","equity_pct":-1.16},{"ts":"2026-12-06","equity_pct":2.32},{"ts":"2026-12-07","equity_pct":1.64},{"ts":"2026-12-08","equity_pct":1.59},{"ts":"2026-12-09","equity_pct":3.95},{"ts":"2026-12-10","equity_pct":-0.53},{"ts":"2026-12-11","equity_pct":0.68},{"ts":"2026-12-12","equity_pct":0.82},{"ts":"2026-12-13","equity_pct":1.38},{"ts":"2026-12-14","equity_pct":-1.75},{"ts":"2026-12-15","equity_pct":-3.16},{"ts":"2026-12-16","equity_pct":-1.86},{"ts":"2026-12-17","equity_pct":2.01},{"ts":"2026-12-18","equity_pct":3.6},{"ts":"2026-12-19","equity_pct":4.9},{"ts":"2026-12-20","equity_pct":4.06},{"ts":"2026-12-21T21:51:08Z","equity_pct":2.93}]};
+
+(function() {
+  var sysState = { active: "dual" };
+  var iwState = { tab: "core", tf: "1D", cls: "all", filt: "all", q: "" };
+  var cyState = { cls: "all", filt: "all", q: "" };
+
+  function esc(s) {
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function fmtPx(x) {
+    if (x === null || x === undefined) return "—";
+    var a = Math.abs(x);
+    var d = a >= 10 ? 2 : a >= 0.1 ? 4 : a >= 0.001 ? 6 : 8;
+    return Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtPct(x) {
+    if (x === null || x === undefined) return "—";
+    return Number(x).toFixed(2) + "%";
+  }
+  function fmtSignedPct(x) {
+    if (x === null || x === undefined) return "—";
+    var n = Number(x);
+    return (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+  }
+  function fmtR(v) {
+    var n = Number(v || 0);
+    return (n > 0 ? "+" : "") + n.toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + "R";
+  }
+  function renderSeg(elId, options, activeVal, onPick) {
+    var el = document.getElementById(elId);
+    el.innerHTML = "";
+    options.forEach(function(opt) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = opt.label;
+      if (opt.value === activeVal) b.className = "active";
+      b.onclick = function() { onPick(opt.value); };
+      el.appendChild(b);
+    });
+  }
+
+  /* ---- Dual KAMA v2 helpers ---- */
+  function isLong(r) { return r && r.reg && r.reg.indexOf("BULL") === 0; }
+  function isShort(r) { return r && r.reg && r.reg.indexOf("BEAR") === 0; }
+  function isFlatIW(r) { return !isLong(r) && !isShort(r); }
+  function weekStatus(r) {
+    if (isFlatIW(r)) return "Flat, no order";
+    if (r.t) return r.t + " touched";
+    return "Armed, waiting";
+  }
+  function iwRegBadge(r) {
+    if (isLong(r)) return '<span class="tag tag-bull">' + esc(r.reg) + "</span>";
+    if (isShort(r)) return '<span class="tag tag-bear">' + esc(r.reg) + "</span>";
+    return '<span class="tag tag-flat">FLAT</span>';
+  }
+
+  /* ---- KAMA Cycle v2 helpers ---- */
+  function isBullCy(r) { return r && r.reg && r.reg.indexOf("BULL") === 0; }
+  function isZoneCy(r) { return isBullCy(r) && Boolean(r.zone); }
+  function isFlatCy(r) { return !isBullCy(r); }
+  function cyRegBadge(r) {
+    if (isBullCy(r)) return '<span class="tag tag-bull">' + esc(r.reg) + "</span>";
+    return '<span class="tag tag-flat">' + esc(r.reg) + "</span>";
+  }
+  function cyStatusBadge(r) {
+    if (isZoneCy(r)) return '<span class="tag tag-zone">' + esc(r.status) + "</span>";
+    return esc(r.status);
+  }
+
+  function setSystemTab(tab) {
+    sysState.active = tab === "cycle" ? "cycle" : "dual";
+    document.getElementById("nav-dual").classList.toggle("active", sysState.active === "dual");
+    document.getElementById("nav-cycle").classList.toggle("active", sysState.active === "cycle");
+    document.getElementById("panel-dual").classList.toggle("active", sysState.active === "dual");
+    document.getElementById("panel-cycle").classList.toggle("active", sysState.active === "cycle");
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", "#" + sysState.active);
+    }
+  }
+
+  function renderHeader() {
+    var core = PUBLIC_IW.core || [];
+    var cyAssets = PUBLIC_CYCLE.assets || [];
+    var bullCy = cyAssets.filter(isBullCy);
+    var zoneCy = cyAssets.filter(isZoneCy);
+    var _dk = (PUBLIC_DUAL_POS || {}).kpis || {};
+    var _sk = (SHORT_SHADOW_LIVE || {}).kpis || {};
+    // PUBLIC_DUAL_POS is now the canonical deduplicated LONG + SHORT/Shadow ledger.
+    // Do not add SHORT_SHADOW_LIVE again here: that would double-count the short book.
+    var liveTrack = {
+      eq: Number(_dk.total_equity_r || 0),
+      act: Number(_dk.open_count || 0)
+    };
+
+    document.getElementById("summary-line").textContent =
+      "Unified live board for Dual KAMA v2 (Intra-Week + Shadow Tracker) and KAMA Cycle v2 (Macro Cycle) across " +
+      (core.length || cyAssets.length) + " assets (TradFi + Crypto).";
+
+    var pills = '<span class="pill">Dual KAMA Updated <strong>' + esc(PUBLIC_IW.updated) + "</strong></span>" +
+      '<span class="pill">Cycle Updated <strong>' + esc(PUBLIC_CYCLE.updated) + "</strong></span>" +
+      '<span class="pill">Universe <strong>' + (core.length || cyAssets.length) + " assets</strong></span>";
+    if (liveTrack) {
+      pills += '<span class="pill">Combined Dual Equity <strong class="' + (liveTrack.eq >= 0 ? "pos" : "neg") + '">' + fmtR(liveTrack.eq) + "</strong></span>" +
+        '<span class="pill">Active Dual <strong>' + liveTrack.act + "</strong></span>";
+    }
+    pills += '<span class="pill">Cycle Bull <strong class="pos">' + bullCy.length + "</strong></span>" +
+      '<span class="pill">In Entry Zone <strong class="acc">' + zoneCy.length + "</strong></span>";
+    document.getElementById("meta-pills").innerHTML = pills;
+
+    document.getElementById("nav-dual-sub").textContent =
+      (liveTrack ? "1D Equity " + fmtR(liveTrack.eq) + " · " + liveTrack.act + " active" : "Live Execution Board") +
+      " · Shadow 0.50x / 0.25x";
+    var cyKpis = (PUBLIC_CYCLE_POS && PUBLIC_CYCLE_POS.kpis) || {};
+    var cyOpenN = (PUBLIC_CYCLE_POS && PUBLIC_CYCLE_POS.open_positions) ? PUBLIC_CYCLE_POS.open_positions.length : zoneCy.length;
+    document.getElementById("nav-cycle-sub").textContent =
+      cyOpenN + " Active · " + bullCy.length + " Bull · " + cyAssets.length + " assets";
+  }
+
+  function renderDualPositions() {
+    var dp = PUBLIC_DUAL_POS || {};
+    var k = dp.kpis || {};
+    var openPos = dp.open_positions || [];
+    var closedPos = dp.closed_positions || [];
+    var eqR = Number(k.total_equity_r || 0);
+    var eqPct = Number(k.total_equity_pct || 0);
+    var ddR = Number(k.max_dd_r || 0);
+    var wrVal = (k.win_rate_pct === null || k.win_rate_pct === undefined) ? "—" : Number(k.win_rate_pct).toFixed(1) + "%";
+    var rrVal = (k.avg_rr === null || k.avg_rr === undefined) ? "—" : Number(k.avg_rr).toFixed(2) + "R";
+
+    document.getElementById("dual-pos-caption").textContent =
+      "All LONG + SHORT/Shadow positions (1D, 4H, 1H, 15m) in one deduplicated ledger. Each row shows PnL in R and %. Last update: " + (dp.updated || PUBLIC_IW.updated) + ".";
+
+    document.getElementById("dual-pos-kpis").innerHTML =
+      '<div class="card"><div class="card-title">Active Positions</div><div class="card-val acc">' + openPos.length + '</div><div class="card-detail">LONG + SHORT/Shadow · all timeframes</div></div>' +
+      '<div class="card"><div class="card-title">Closed Trades</div><div class="card-val">' + closedPos.length + '</div><div class="card-detail">Completed exits</div></div>' +
+      '<div class="card"><div class="card-title">Live Equity (R / %)</div><div class="card-val ' + (eqR >= 0 ? "pos" : "neg") + '">' + fmtR(eqR) + ' <span style="font-size:0.85rem;opacity:0.85">(' + fmtSignedPct(eqPct) + ')</span></div><div class="card-detail">Realized ' + fmtR(k.realized_r || 0) + ' · Open ' + fmtR(k.unrealized_r || 0) + '</div></div>' +
+      '<div class="card"><div class="card-title">Win Rate</div><div class="card-val">' + wrVal + '</div><div class="card-detail">' + (closedPos.length ? "Based on " + closedPos.length + " closed trades" : "Pending first closed trade") + '</div></div>' +
+      '<div class="card"><div class="card-title">Avg R/R</div><div class="card-val">' + rrVal + '</div><div class="card-detail">' + (closedPos.length ? "Realized reward-to-risk" : "Auto-computed on close") + '</div></div>' +
+      '<div class="card"><div class="card-title">Max Drawdown (DD)</div><div class="card-val ' + (ddR < 0 ? "neg" : "") + '">' + fmtR(ddR) + '</div><div class="card-detail">Peak ' + esc(k.max_dd_peak_ts || "start") + ' → trough ' + esc(k.max_dd_trough_ts || "—") + '</div></div>';
+
+    renderEquityCurve("dual-equity-curve-svg", "dual-equity-curve-caption", dp.equity_curve, "en", "equity_r", "R");
+
+    document.getElementById("dual-open-pos-body").innerHTML = openPos.length
+      ? openPos.map(function(p) {
+          var pnlPct = Number(p.pnl_pct || 0);
+          var pnlR = Number(p.pnl_r || 0);
+          var sideTag = p.side === "LONG" ? "tag-bull" : "tag-bear";
+          return "<tr>" +
+            "<td><strong>" + esc(p.asset) + "</strong></td>" +
+            "<td>" + (p.cls === "crypto" ? "Crypto" : "TradFi") + "</td>" +
+            "<td>" + esc(p.tf || "1D") + "</td>" +
+            '<td><span class="tag ' + sideTag + '">' + esc(p.side) + "</span></td>" +
+            '<td class="num">' + esc(p.fill_date) + "</td>" +
+            '<td class="num">' + fmtPx(p.entry_px) + "</td>" +
+            '<td class="num">' + fmtPx(p.current_px) + "</td>" +
+            '<td class="num ' + (pnlPct >= 0 ? "pos" : "neg") + '">' + fmtSignedPct(pnlPct) + "</td>" +
+            '<td class="num ' + (pnlR >= 0 ? "pos" : "neg") + '">' + fmtR(pnlR) + "</td>" +
+            '<td><span class="tag tag-zone">' + esc(p.status || "Active") + "</span></td>" +
+            "</tr>";
+        }).join("")
+      : '<tr><td colspan="10" style="color:var(--muted);text-align:center;padding:14px">No active positions right now across tracked timeframes.</td></tr>';
+
+    document.getElementById("dual-closed-pos-body").innerHTML = closedPos.length
+      ? closedPos.map(function(c) {
+          var pnlPct = Number(c.pnl_pct || 0);
+          var pnlR = Number(c.pnl_r || 0);
+          var sideTag = c.side === "LONG" ? "tag-bull" : "tag-bear";
+          return "<tr>" +
+            "<td><strong>" + esc(c.asset) + "</strong></td>" +
+            "<td>" + (c.cls === "crypto" ? "Crypto" : "TradFi") + "</td>" +
+            "<td>" + esc(c.tf || "1D") + "</td>" +
+            '<td><span class="tag ' + sideTag + '">' + esc(c.side) + "</span></td>" +
+            '<td class="num">' + esc(c.fill_date) + "</td>" +
+            '<td class="num">' + esc(c.close_date) + "</td>" +
+            '<td class="num">' + fmtPx(c.entry_px) + "</td>" +
+            '<td class="num">' + fmtPx(c.exit_px) + "</td>" +
+            '<td class="num ' + (pnlPct >= 0 ? "pos" : "neg") + '">' + fmtSignedPct(pnlPct) + "</td>" +
+            '<td class="num ' + (pnlR >= 0 ? "pos" : "neg") + '">' + fmtR(pnlR) + "</td>" +
+            "</tr>";
+        }).join("")
+      : '<tr><td colspan="10" style="color:var(--muted);text-align:center;padding:14px">No closed positions yet — live forward tracking active.</td></tr>';
+  }
+
+  function renderDual() {
+    renderDualPositions();
+    var core = PUBLIC_IW.core || [];
+    var tac = PUBLIC_IW.tactical4h || [];
+    var mtf = PUBLIC_IW.mtf || {};
+    var tfRows = iwState.tf === "1D" ? core : (mtf[iwState.tf] || []);
+    var base = iwState.tab === "core" ? tfRows : tac;
+
+    var longC = core.filter(isLong);
+    var shortC = core.filter(isShort);
+    var flatC = core.filter(isFlatIW);
+
+    document.getElementById("overview-cards").innerHTML =
+      '<div class="card"><div class="card-title">Bull · Long Armed</div><div class="card-val pos">' + longC.length + " / " + core.length + '</div><div class="card-detail">' + esc(longC.map(function(r){return r.a;}).join(", ") || "None") + "</div></div>" +
+      '<div class="card"><div class="card-title">Bear · Short Armed</div><div class="card-val" style="color:var(--amber)">' + shortC.length + " / " + core.length + '</div><div class="card-detail">' + esc(shortC.map(function(r){return r.a;}).join(", ") || "None") + "</div></div>" +
+      '<div class="card"><div class="card-title">Flat · Not Trending</div><div class="card-val">' + flatC.length + " / " + core.length + '</div><div class="card-detail">' + esc(flatC.slice(0, 24).map(function(r){return r.a;}).join(", ") + (flatC.length > 24 ? " ..." : "")) + "</div></div>";
+
+    renderSeg("tab-seg", [
+      { value: "core", label: "Intra-Week v2 (" + core.length + ")" },
+      { value: "tac", label: "4H Tactical (" + tac.length + ")" }
+    ], iwState.tab, function(v) { iwState.tab = v; renderDual(); });
+
+    var tfSegEl = document.getElementById("tf-seg");
+    if (iwState.tab === "core") {
+      tfSegEl.style.display = "inline-flex";
+      renderSeg("tf-seg", [
+        { value: "1D", label: "1D (" + core.length + ")" },
+        { value: "4H", label: "4H (" + (mtf["4H"] || []).length + ")" },
+        { value: "1H", label: "1H (" + (mtf["1H"] || []).length + ")" },
+        { value: "15m", label: "15m (" + (mtf["15m"] || []).length + ")" }
+      ], iwState.tf, function(v) { iwState.tf = v; renderDual(); });
+      document.getElementById("tf-summary").textContent =
+        "Timeframe " + iwState.tf + " · Long " + tfRows.filter(isLong).length +
+        " · Short " + tfRows.filter(isShort).length +
+        " · Flat " + tfRows.filter(isFlatIW).length + " of " + tfRows.length + " assets." +
+        (iwState.tf === "1D" ? "" : " 4H / 1H / 15m cover crypto only.");
+    } else {
+      tfSegEl.style.display = "none";
+      document.getElementById("tf-summary").textContent = "4H Tactical major crypto watchlist.";
+    }
+
+    var q = iwState.q.trim().toUpperCase();
+    var inCls = base.filter(function(r) { return iwState.cls === "all" || r.cls === iwState.cls; });
+    var rows = inCls.filter(function(r) {
+      if (q && r.a.toUpperCase().indexOf(q) === -1) return false;
+      if (iwState.filt === "active") return !isFlatIW(r);
+      if (iwState.filt === "long") return isLong(r);
+      if (iwState.filt === "short") return isShort(r);
+      if (iwState.filt === "flat") return isFlatIW(r);
+      return true;
+    }).sort(function(x, y) {
+      var rx = isLong(x) ? 0 : isShort(x) ? 1 : 2;
+      var ry = isLong(y) ? 0 : isShort(y) ? 1 : 2;
+      if (rx !== ry) return rx - ry;
+      return (x.d !== null && x.d !== undefined ? x.d : 1e9) - (y.d !== null && y.d !== undefined ? y.d : 1e9);
+    });
+
+    document.getElementById("board-heading").textContent =
+      (iwState.tab === "core" ? "Intra-Week v2 · " + iwState.tf : "4H Tactical") + " execution levels · " + rows.length + " shown";
+
+    renderSeg("cls-seg", [
+      { value: "all", label: "All (" + base.length + ")" },
+      { value: "tradfi", label: "TradFi (" + base.filter(function(r){return r.cls === "tradfi";}).length + ")" },
+      { value: "crypto", label: "Crypto (" + base.filter(function(r){return r.cls === "crypto";}).length + ")" }
+    ], iwState.cls, function(v) { iwState.cls = v; renderDual(); });
+
+    renderSeg("filt-seg", [
+      { value: "all", label: "All (" + inCls.length + ")" },
+      { value: "active", label: "Active (" + inCls.filter(function(r){return !isFlatIW(r);}).length + ")" },
+      { value: "long", label: "Long (" + inCls.filter(isLong).length + ")" },
+      { value: "short", label: "Short (" + inCls.filter(isShort).length + ")" },
+      { value: "flat", label: "Flat (" + inCls.filter(isFlatIW).length + ")" }
+    ], iwState.filt, function(v) { iwState.filt = v; renderDual(); });
+
+    document.getElementById("board-body").innerHTML = rows.map(function(r) {
+      return "<tr>" +
+        "<td><strong>" + esc(r.a) + "</strong></td>" +
+        "<td>" + (r.cls === "crypto" ? "Crypto" : "TradFi") + "</td>" +
+        "<td>" + iwRegBadge(r) + "</td>" +
+        '<td class="num">' + fmtPx(r.px) + "</td>" +
+        '<td class="num">' + fmtPx(r.l1) + "</td>" +
+        '<td class="num">' + fmtPx(r.l2) + "</td>" +
+        '<td class="num">' + fmtPx(r.l3) + "</td>" +
+        '<td class="num">' + fmtPx(r.sl) + "</td>" +
+        '<td class="num">' + fmtPct(r.d) + "</td>" +
+        "<td>" + esc(weekStatus(r)) + "</td>" +
+        "</tr>";
+    }).join("");
+
+    var shortKpis = (SHORT_SHADOW_LIVE || {}).kpis || {};
+    var shortOpen = (SHORT_SHADOW_LIVE.open_positions || []).filter(function(p) {
+      return p.side === "SHORT" && p.status === "Shadow Active";
+    });
+    document.getElementById("shadow-caption").textContent =
+      "LIVE SHORT Shadow orders · included in live position tracking. Updated " + SHORT_SHADOW_LIVE.updated +
+      " · " + shortOpen.length + " open SHORT Shadow positions across all timeframes.";
+
+    document.getElementById("shadow-tracks").innerHTML =
+      "<tr>" +
+      "<td><strong>Short Shadow</strong></td>" +
+      '<td class="num ' + (Number(shortKpis.total_equity_r || 0) >= 0 ? "pos" : "neg") + '"><strong>' + fmtR(shortKpis.total_equity_r || 0) + "</strong></td>" +
+      '<td class="num">' + fmtR(shortKpis.realized_r || 0) + "</td>" +
+      '<td class="num">' + fmtR(shortKpis.unrealized_r || 0) + "</td>" +
+      '<td class="num">' + fmtR(shortKpis.max_dd_r || 0) + "</td>" +
+      '<td class="num">' + shortOpen.length + "</td>" +
+      '<td class="num">' + (shortKpis.closed_count || 0) + "</td>" +
+      "</tr>";
+  }
+
+  function renderEquityCurve(svgId, captionId, curve, lang, valueKey, unit) {
+    var svg = document.getElementById(svgId), cap = document.getElementById(captionId);
+    if (!svg || !cap) return;
+    valueKey = valueKey || "equity_pct"; unit = unit || "%";
+    var rows = (curve || []).filter(function(p) { return Number.isFinite(Number(p[valueKey])); });
+    if (!rows.length) {
+      cap.textContent = lang === "it" ? "Nessuna rilevazione equity disponibile." : "No equity observations available yet.";
+      svg.innerHTML = "";
+      return;
+    }
+    var vals = rows.map(function(p) { return Number(p[valueKey]); });
+    var lo = Math.min(0, Math.min.apply(null, vals)), hi = Math.max(0, Math.max.apply(null, vals));
+    if (hi === lo) { hi += 1; lo -= 1; }
+    var pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+    var x0 = 42, x1 = 690, y0 = 18, y1 = 174;
+    function x(i) { return rows.length === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (rows.length - 1); }
+    function y(v) { return y1 - (v - lo) * (y1 - y0) / (hi - lo); }
+    var pts = vals.map(function(v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" ");
+    var last = vals[vals.length - 1], first = vals[0];
+    var stroke = last >= first ? "#16a36a" : "#d65b5b";
+    var zeroY = y(0).toFixed(1);
+    var dots = vals.map(function(v, i) { return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="3.5" fill="' + stroke + '"><title>' + esc(rows[i].ts || "") + ': ' + v.toFixed(2) + ' ' + unit + '</title></circle>'; }).join("");
+    svg.innerHTML = '<line x1="' + x0 + '" y1="' + zeroY + '" x2="' + x1 + '" y2="' + zeroY + '" stroke="currentColor" opacity=".35" stroke-dasharray="4 4"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="' + stroke + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' + dots +
+      '<text x="8" y="' + (y(hi - pad) + 4).toFixed(1) + '" fill="currentColor" font-size="12">' + hi.toFixed(2) + ' ' + unit + '</text>' +
+      '<text x="8" y="' + (y(lo + pad) + 4).toFixed(1) + '" fill="currentColor" font-size="12">' + lo.toFixed(2) + ' ' + unit + '</text>' +
+      '<text x="' + x0 + '" y="204" fill="currentColor" font-size="11">' + esc(rows[0].ts || "") + '</text>' +
+      '<text x="' + x1 + '" y="204" text-anchor="end" fill="currentColor" font-size="11">' + esc(rows[rows.length - 1].ts || "") + '</text>';
+    cap.textContent = (lang === "it" ? "Equity di portafoglio · " : "Portfolio equity · ") +
+      rows.length + (lang === "it" ? " rilevazioni · ultimo valore " : " observations · latest value ") + last.toFixed(2) + " " + unit + ".";
+  }
+
+  function renderCycle() {
+    var assets = PUBLIC_CYCLE.assets || [];
+    var cyPos = PUBLIC_CYCLE_POS || {};
+    var kpis = cyPos.kpis || {};
+    var openPos = cyPos.open_positions || [];
+    var closedPos = cyPos.closed_positions || [];
+    var eqPct = Number(kpis.total_equity_pct || 0);
+    var ddPct = Number(kpis.max_dd_pct || 0);
+    var wrVal = (kpis.win_rate_pct === null || kpis.win_rate_pct === undefined) ? "—" : Number(kpis.win_rate_pct).toFixed(1) + "%";
+
+    document.getElementById("cycle-pos-caption").textContent =
+      "Live forward execution tracking strictly in % across confirmed accumulation zones. Last update: " + (cyPos.updated || PUBLIC_CYCLE.updated) + ".";
+
+    document.getElementById("cycle-pos-kpis").innerHTML =
+      '<div class="card"><div class="card-title">Active Positions</div><div class="card-val acc">' + openPos.length + '</div><div class="card-detail">Live LONG cycle positions</div></div>' +
+      '<div class="card"><div class="card-title">Closed Trades</div><div class="card-val">' + closedPos.length + '</div><div class="card-detail">Completed cycle exits</div></div>' +
+      '<div class="card"><div class="card-title">Live Equity (%)</div><div class="card-val ' + (eqPct >= 0 ? "pos" : "neg") + '">' + fmtSignedPct(eqPct) + '</div><div class="card-detail">Unleveraged · Realized ' + fmtSignedPct(kpis.realized_pct || 0) + ' · Open ' + fmtSignedPct(kpis.unrealized_pct || 0) + '</div></div>' +
+      '<div class="card"><div class="card-title">Win Rate</div><div class="card-val">' + wrVal + '</div><div class="card-detail">' + (closedPos.length ? "Based on " + closedPos.length + " closed trades" : "Pending first closed trade") + '</div></div>' +
+      '<div class="card"><div class="card-title">Max Drawdown (%)</div><div class="card-val ' + (ddPct < 0 ? "neg" : "") + '">' + fmtPct(ddPct) + '</div><div class="card-detail">Peak-to-trough live equity</div></div>';
+    renderEquityCurve("cycle-equity-curve-svg", "cycle-equity-curve-caption", cyPos.equity_curve, "en");
+
+
+    document.getElementById("cycle-open-pos-body").innerHTML = openPos.length
+      ? openPos.map(function(p) {
+          var pnl = Number(p.pnl_pct || 0);
+          return "<tr>" +
+            "<td><strong>" + esc(p.asset) + "</strong></td>" +
+            "<td>" + (p.cls === "crypto" ? "Crypto" : "TradFi") + "</td>" +
+            "<td>" + esc(p.tf) + "</td>" +
+            '<td><span class="tag tag-bull">' + esc(p.side || "LONG") + "</span></td>" +
+            '<td class="num">' + esc(p.fill_date) + "</td>" +
+            '<td class="num">' + fmtPx(p.entry_px) + "</td>" +
+            '<td class="num">' + fmtPx(p.current_px) + "</td>" +
+            '<td class="num ' + (pnl >= 0 ? "pos" : "neg") + '">' + fmtSignedPct(pnl) + "</td>" +
+            '<td><span class="tag tag-zone">' + esc(p.status || "Active") + "</span></td>" +
+            "</tr>";
+        }).join("")
+      : '<tr><td colspan="9" style="color:var(--muted);text-align:center;padding:14px">No active positions right now — waiting for accumulation zone triggers.</td></tr>';
+
+    document.getElementById("cycle-closed-pos-body").innerHTML = closedPos.length
+      ? closedPos.map(function(c) {
+          var pnl = Number(c.pnl_pct || 0);
+          return "<tr>" +
+            "<td><strong>" + esc(c.asset) + "</strong></td>" +
+            "<td>" + (c.cls === "crypto" ? "Crypto" : "TradFi") + "</td>" +
+            "<td>" + esc(c.tf) + "</td>" +
+            '<td><span class="tag tag-bull">' + esc(c.side || "LONG") + "</span></td>" +
+            '<td class="num">' + esc(c.fill_date) + "</td>" +
+            '<td class="num">' + esc(c.close_date) + "</td>" +
+            '<td class="num">' + fmtPx(c.entry_px) + "</td>" +
+            '<td class="num">' + fmtPx(c.exit_px) + "</td>" +
+            '<td class="num ' + (pnl >= 0 ? "pos" : "neg") + '">' + fmtSignedPct(pnl) + "</td>" +
+            "</tr>";
+        }).join("")
+      : '<tr><td colspan="9" style="color:var(--muted);text-align:center;padding:14px">No closed positions yet — live forward tracking active.</td></tr>';
+    var bullAll = assets.filter(isBullCy);
+    var zoneAll = assets.filter(isZoneCy);
+    var flatAll = assets.filter(isFlatCy);
+    var tradfiN = assets.filter(function(r) { return r.cls === "tradfi"; }).length;
+    var cryptoN = assets.filter(function(r) { return r.cls === "crypto"; }).length;
+
+    document.getElementById("cycle-summary-line").textContent =
+      "Live macro cycle regime and accumulation phase status for " + assets.length +
+      " assets across TradFi (Weekly) and Crypto (Monthly). Last update: " + PUBLIC_CYCLE.updated + ".";
+
+    document.getElementById("cycle-overview-cards").innerHTML =
+      '<div class="card"><div class="card-title">Bull Cycle · Armed</div><div class="card-val pos">' + bullAll.length + " / " + assets.length + '</div><div class="card-detail">' + esc(bullAll.slice(0, 22).map(function(r){return r.a;}).join(", ") + (bullAll.length > 22 ? " ..." : "")) + "</div></div>" +
+      '<div class="card"><div class="card-title">Active Accumulation Zone</div><div class="card-val acc">' + zoneAll.length + '</div><div class="card-detail">' + esc(zoneAll.map(function(r){return r.a + " (" + r.zone + ")";}).join(", ") || "None") + "</div></div>" +
+      '<div class="card"><div class="card-title">Flat / Bear Cycle</div><div class="card-val">' + flatAll.length + " / " + assets.length + '</div><div class="card-detail">' + esc(flatAll.slice(0, 22).map(function(r){return r.a;}).join(", ") + (flatAll.length > 22 ? " ..." : "")) + "</div></div>" +
+      '<div class="card"><div class="card-title">Universe Split</div><div class="card-val">' + tradfiN + " / " + cryptoN + '</div><div class="card-detail">TradFi Weekly (' + tradfiN + ") · Crypto Monthly (" + cryptoN + ")</div></div>";
+
+    var q = cyState.q.trim().toUpperCase();
+    var inCls = assets.filter(function(r) { return cyState.cls === "all" || r.cls === cyState.cls; });
+    var rows = inCls.filter(function(r) {
+      if (q && r.a.toUpperCase().indexOf(q) === -1) return false;
+      if (cyState.filt === "bull") return isBullCy(r);
+      if (cyState.filt === "zone") return isZoneCy(r);
+      if (cyState.filt === "flat") return isFlatCy(r);
+      return true;
+    }).sort(function(x, y) {
+      var rx = isZoneCy(x) ? 0 : isBullCy(x) ? 1 : 2;
+      var ry = isZoneCy(y) ? 0 : isBullCy(y) ? 1 : 2;
+      if (rx !== ry) return rx - ry;
+      return (x.d !== null && x.d !== undefined ? x.d : 1e9) - (y.d !== null && y.d !== undefined ? y.d : 1e9);
+    });
+
+    document.getElementById("cycle-board-heading").textContent =
+      "KAMA Cycle v2 · Live Universe · " + rows.length + " shown";
+
+    renderSeg("cycle-cls-seg", [
+      { value: "all", label: "All (" + assets.length + ")" },
+      { value: "tradfi", label: "TradFi (" + tradfiN + ")" },
+      { value: "crypto", label: "Crypto (" + cryptoN + ")" }
+    ], cyState.cls, function(v) { cyState.cls = v; renderCycle(); });
+
+    renderSeg("cycle-filt-seg", [
+      { value: "all", label: "All (" + inCls.length + ")" },
+      { value: "zone", label: "In Zone (" + inCls.filter(isZoneCy).length + ")" },
+      { value: "bull", label: "Bull (" + inCls.filter(isBullCy).length + ")" },
+      { value: "flat", label: "Flat / Bear (" + inCls.filter(isFlatCy).length + ")" }
+    ], cyState.filt, function(v) { cyState.filt = v; renderCycle(); });
+
+    document.getElementById("cycle-board-body").innerHTML = rows.map(function(r) {
+      var dClass = r.d !== null && r.d !== undefined && r.d <= 0 && isBullCy(r) ? "acc" : "";
+      return "<tr>" +
+        "<td><strong>" + esc(r.a) + "</strong></td>" +
+        "<td>" + (r.cls === "crypto" ? "Crypto" : "TradFi") + "</td>" +
+        "<td>" + esc(r.tf) + "</td>" +
+        "<td>" + cyRegBadge(r) + "</td>" +
+        '<td class="num">' + fmtPx(r.px) + "</td>" +
+        '<td class="num ' + dClass + '">' + fmtSignedPct(r.d) + "</td>" +
+        "<td>" + cyStatusBadge(r) + "</td>" +
+        '<td class="num">' + esc(r.bar) + "</td>" +
+        "</tr>";
+    }).join("");
+
+    var events = (PUBLIC_CYCLE.events || []).slice().reverse();
+    document.getElementById("cycle-events-section").style.display = events.length ? "block" : "none";
+    document.getElementById("cycle-events-body").innerHTML = events.map(function(e) {
+      return "<tr>" +
+        '<td class="num">' + esc(e.time) + "</td>" +
+        "<td><strong>" + esc(e.asset) + "</strong></td>" +
+        "<td>" + esc(e.before) + "</td>" +
+        "<td>" + (String(e.after).indexOf("BULL") === 0 ? '<span class="tag tag-bull">' + esc(e.after) + "</span>" : '<span class="tag tag-flat">' + esc(e.after) + "</span>") + "</td>" +
+        "</tr>";
+    }).join("");
+  }
+
+  document.getElementById("nav-dual").addEventListener("click", function() { setSystemTab("dual"); });
+  document.getElementById("nav-cycle").addEventListener("click", function() { setSystemTab("cycle"); });
+  document.getElementById("search-input").addEventListener("input", function(e) {
+    iwState.q = e.target.value || "";
+    renderDual();
+  });
+  document.getElementById("cycle-search-input").addEventListener("input", function(e) {
+    cyState.q = e.target.value || "";
+    renderCycle();
+  });
+
+  if (window.location.hash === "#cycle") {
+    setSystemTab("cycle");
+  }
+  renderHeader();
+  renderDual();
+  renderCycle();
+})();
+</script>
+<footer style="max-width:1200px;margin:28px auto 18px;padding:12px 18px;color:var(--muted);font-size:12px;text-align:center;border-top:1px solid var(--line)">Signal-history transparency: <a href="./anti_repaint_audit.jsonl" target="_blank" rel="noopener">append-only anti-repaint evidence log</a> · <a href="./anti_repaint_audit_status.json" target="_blank" rel="noopener">latest integrity status</a>. A same-bar change is flagged for review, not automatically classified as repaint.</footer>
+<section aria-label="Automated maintenance" style="max-width:1200px;margin:18px auto 22px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)">
+  <div style="font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px">Automated maintenance</div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Scheduled read-only checks for dashboard integrity, source freshness, anti-repaint evidence and PNG assets. Reports are available in GitHub Actions artifacts (90-day retention).</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;font-size:12px">
+    <div><strong>Daily</strong><br><span style="color:var(--muted)">Every day · 06:17 UTC</span></div>
+    <div><strong>Weekly</strong><br><span style="color:var(--muted)">Monday · 06:29 UTC</span></div>
+    <div><strong>Monthly</strong><br><span style="color:var(--muted)">Day 1 · 06:41 UTC</span></div>
+  </div>
+  <div style="font-size:11px;color:var(--muted);margin-top:12px">Italy: 07:17 / 07:29 / 07:41 in winter; 08:17 / 08:29 / 08:41 during daylight saving time. Manual runs are also available.</div>
+  <div style="margin-top:12px;font-size:12px"><a href="https://github.com/Budokmn/dual-kama-v2/actions/workflows/dual_kama_maintenance.yml" target="_blank" rel="noopener">Open maintenance workflow and reports</a></div>
+  <div style="font-size:11px;color:var(--muted);margin-top:8px">Maintenance is limited to reporting, dashboard and audit checks. It does not modify KAMA logic, signals, parameters, routing or LIVE orders.</div>
+</section>
+
+</body>
+</html>
